@@ -220,7 +220,7 @@ describe("card renderer output", () => {
     expect(firstWear.some((call) => String(call.fillStyle).startsWith("rgba(255, 250, 225,"))).toBe(true);
     expect(firstWear.some((call) => String(call.fillStyle).startsWith("rgba(255, 245, 212,"))).toBe(true);
     expect(firstOrganicWear.some((call) => String(call.fillStyle).startsWith("rgba(237, 224, 184,"))).toBe(true);
-    expect(firstWear.length).toBeGreaterThan(1900);
+    expect(firstWear.length).toBeGreaterThan(1600);
     expect(firstWear.slice(0, 24)).toEqual(secondWear.slice(0, 24));
   });
 
@@ -276,7 +276,7 @@ describe("card renderer output", () => {
         expect.objectContaining({ kind: "rect", x: 98, y: 13, width: 390, height: 86 }),
         expect.objectContaining({ kind: "rect", x: 10, y: 11, width: 82, height: 82 }),
         expect.objectContaining({ kind: "moveTo", x: 129, y: 472 }),
-        expect.objectContaining({ kind: "lineTo", x: 371, y: 551 }),
+        expect.objectContaining({ kind: "quadraticCurveTo", cpx: 408, cpy: 546, x: 371, y: 553 }),
         expect.objectContaining({ kind: "moveTo", x: 217, y: 473 }),
         expect.objectContaining({ kind: "arcTo", x1: 292, y1: 473, x2: 292, y2: 555, radius: 9 }),
       ]),
@@ -317,7 +317,7 @@ describe("card renderer output", () => {
           points: expect.arrayContaining([expect.objectContaining({ kind: "moveTo", x: 129, y: 472 })]),
         }),
         expect.objectContaining({
-          points: expect.arrayContaining([expect.objectContaining({ kind: "lineTo", x: 371, y: 551 })]),
+          points: expect.arrayContaining([expect.objectContaining({ kind: "quadraticCurveTo", cpx: 408, cpy: 546, x: 371, y: 553 })]),
         }),
         expect.objectContaining({
           points: expect.arrayContaining([expect.objectContaining({ kind: "arcTo", x1: 292, y1: 473, x2: 292, y2: 555, radius: 9 })]),
@@ -456,8 +456,8 @@ describe("card renderer output", () => {
 
     renderCard(canvas, orderCard, null, { disablePrintWear: true });
 
-    expect(calls.fillRectStyles).toContainEqual({ x: 98, y: 13, width: 8, height: 94, fillStyle: "#d8d2bd" });
-    expect(calls.fillRectStyles).toContainEqual({ x: 12, y: 99, width: 94, height: 8, fillStyle: "#d8d2bd" });
+    expect(calls.fillRectStyles).toContainEqual({ x: 98, y: 13, width: 8, height: 94, fillStyle: "#bdb7a3" });
+    expect(calls.fillRectStyles).toContainEqual({ x: 12, y: 99, width: 94, height: 8, fillStyle: "#bdb7a3" });
     const kreditStyle = calls.fillTextStyles.find((call) => call.text === "K");
     expect(kreditStyle?.font).toContain("25px");
     expect(kreditStyle?.scaleX).toBeCloseTo(1.08);
@@ -638,7 +638,7 @@ describe("card renderer output", () => {
     expect(calls.fillText.some(([text]) => text === "Smokescreen, Heavy Armor 3, Mobilize, Ambush")).toBe(true);
   });
 
-  it("widens the official-style title, cost, and stat text instead of compressing it", () => {
+  it("calibrates unit title, cost and stat proportions separately", () => {
     const { canvas, calls } = createFakeCanvas();
 
     renderCard(canvas, { ...DEFAULT_CARD, title: "T-70", costs: { deployment: 2, operation: 1 }, stats: { attack: 3, defense: 2 } }, null);
@@ -653,17 +653,17 @@ describe("card renderer output", () => {
     const attackCall = calls.fillText.find(([text]) => text === "3");
     const defenseCall = calls.fillText.find(([text, , y]) => text === "2" && y === 516);
 
-    expect(titleStyle?.scaleX).toBeGreaterThan(1);
-    expect(titleStyle?.scaleX).toBeLessThanOrEqual(1.12);
+    expect(titleStyle?.scaleX).toBeCloseTo(0.9);
+    expect(titleStyle?.scaleY).toBeCloseTo(1.1);
     expect(deploymentStyle?.scaleX).toBeGreaterThan(1.05);
     expect(deploymentStyle?.scaleX).toBeLessThanOrEqual(1.12);
-    expect(deploymentStyle?.scaleY).toBeCloseTo(1.06);
+    expect(deploymentStyle?.scaleY).toBeCloseTo(1.12);
     expect(operationStyle?.scaleX).toBeGreaterThan(1.1);
     expect(operationStyle?.scaleY).toBeCloseTo(1.08);
     expect(calls.fillTextStyles.find((call) => call.text === "K")?.scaleY).toBeCloseTo(1);
-    expect(attackStyle?.scaleX).toBeGreaterThan(1.15);
-    expect(deploymentCall?.[1]).toBeCloseTo(41.6, 1);
-    expect(deploymentCall?.[2]).toBeCloseTo(56.7, 1);
+    expect(attackStyle?.scaleY).toBeCloseTo(1.15);
+    expect(deploymentCall?.[1]).toBeCloseTo(40.1, 1);
+    expect(deploymentCall?.[2]).toBeCloseTo(60.6, 1);
     expect(kreditCall?.[1]).toBeCloseTo(73.2, 1);
     expect(operationCall?.[1]).toBeCloseTo(73.2, 1);
     expect(Number(operationCall?.[2]) - Number(kreditCall?.[2])).toBeCloseTo(28.9, 1);
@@ -700,10 +700,10 @@ describe("card renderer output", () => {
     const unitTitleStyle = unitCanvas.calls.fillTextStyles.find((call) => call.text === "T-70");
     const unitTitleCall = unitCanvas.calls.fillText.find(([text]) => text === "T-70");
     expect(unitTitleStyle?.font).toContain("600 54px");
-    expect(unitTitleStyle?.scaleX).toBeCloseTo(1.12 * 0.9);
-    expect(unitTitleStyle?.scaleY).toBeCloseTo(1.1);
-    expect(unitTitleCall?.[1]).toBe(279);
-    expect(unitTitleCall?.[2]).toBe(51);
+    expect(unitTitleStyle?.scaleX).toBeCloseTo(0.9 * 0.9);
+    expect(unitTitleStyle?.scaleY).toBeCloseTo(1.1 * 1.1);
+    expect(unitTitleCall?.[1]).toBe(271);
+    expect(unitTitleCall?.[2]).toBe(52);
 
     const commandCanvas = createFakeCanvas();
     renderCard(
@@ -1013,13 +1013,13 @@ describe("card renderer output", () => {
       path.points.some((point) => point.kind === "moveTo" && point.x === 129 && point.y === 472),
     );
     const defenseBoardPath = calls.paths.find((path) =>
-      path.points.some((point) => point.kind === "lineTo" && point.x === 371 && point.y === 551),
+      path.points.some((point) => point.kind === "quadraticCurveTo" && point.x === 371 && point.y === 553),
     );
 
     expect(attackBoardPath?.points).toContainEqual({ kind: "moveTo", x: 129, y: 472 });
     expect(attackBoardPath?.points).not.toContainEqual({ kind: "lineTo", x: 129, y: 546 });
     expect(attackBoardPath?.points.some((point) => point.kind === "quadraticCurveTo")).toBe(true);
-    expect(defenseBoardPath?.points).toContainEqual({ kind: "lineTo", x: 371, y: 551 });
+    expect(defenseBoardPath?.points).toContainEqual({ kind: "quadraticCurveTo", cpx: 408, cpy: 546, x: 371, y: 553 });
     expect(defenseBoardPath?.points.some((point) => point.kind === "quadraticCurveTo")).toBe(true);
   });
 

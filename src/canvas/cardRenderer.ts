@@ -1,3 +1,4 @@
+import { gradePixels } from "../artTone";
 import { getKind, getNation, getRarity, getSet } from "../presets";
 import { CARD_TEXTURE_BOUNDS, DEFAULT_CARD_APPEARANCE } from "../cardModel";
 import type { CardKind, CardSpec } from "../types";
@@ -10,6 +11,7 @@ import {
   CARD_WIDTH,
   getCardFaceLayout,
   isUnitKind,
+  isSpecialAttackKind,
   type CardFaceLayout,
   type Rect,
 } from "./layout";
@@ -40,8 +42,8 @@ const HQ_DEFENSE_Y_OFFSET = 0;
 const HQ_DEFENSE_FONT = "'Microsoft YaHei UI', 'Microsoft YaHei'";
 const DARK = "#4f514c";
 const LIGHT = "#cfd5c2";
-const PAPER = "#d8d2bd";
-const TYPE_ICON_PAPER = PAPER;
+const PAPER = "#bdb7a3";
+const TYPE_ICON_PAPER = "#d8d2bd";
 const TYPE_ICON_PAPER_RGB = { r: 216, g: 210, b: 189 };
 const TYPE_ICON_BOARD_DARK = "#41433d";
 const COST_BOARD_DARK = "#3f423b";
@@ -141,6 +143,12 @@ export function renderCard(
     artworkImage ? card.artwork.crop : NEUTRAL_ARTWORK_CROP,
     nation.deep,
   );
+  if (card.artTone && (artworkImage || options.fallbackArtworkImage)) {
+    const { x, y, width, height } = layout.artwork;
+    const pixels = ctx.getImageData(x*pixelScale, y*pixelScale, width*pixelScale, height*pixelScale);
+    gradePixels(pixels, card.artTone, pixelScale);
+    ctx.putImageData(pixels, x*pixelScale, y*pixelScale);
+  }
   if (layout.template === "unit") {
     drawNameBar(ctx, layout, nation.accent, options, assetContext);
   } else {
@@ -358,11 +366,11 @@ function drawCostBoard(
   const deploymentText = formatCardFaceValue(deployment);
   const deploymentStyle = resolveBoardNumberStyle(
     deploymentText,
-    { fontSize: 72, scaleX: getTextScale(deploymentText, 1.12, 1), scaleY: 1.06 },
+    { fontSize: 72, scaleX: getTextScale(deploymentText, 1.08, 1), scaleY: 1.12 },
     { fontSize: 50, scaleX: 0.86, scaleY: 1.02 },
   );
   const sideCostScaleY = 1;
-  const deploymentCenterX = rect.x + rect.width * 0.38;
+  const deploymentCenterX = rect.x + rect.width * (gap ? 0.38 : 0.36);
   const sideCostCenterX = rect.x + rect.width * 0.785;
   const sideCostTopY = rect.y + rect.height * 0.32;
   const sideCostBottomY = rect.y + rect.height * 0.69;
@@ -370,7 +378,7 @@ function drawCostBoard(
   ctx.font = `900 ${deploymentStyle.fontSize}px ${fonts.cost}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  fillScaledText(ctx, deploymentText, deploymentCenterX, rect.y + rect.height * 0.56, deploymentStyle.scaleX, deploymentStyle.scaleY);
+  fillScaledText(ctx, deploymentText, deploymentCenterX, rect.y + rect.height * (gap ? 0.56 : 0.61), deploymentStyle.scaleX, deploymentStyle.scaleY);
 
   ctx.fillStyle = ACTIVATED;
   const kreditSize = gap > 0 ? 25 : 23;
@@ -644,7 +652,7 @@ function drawText(
   let titleReport: TextFitReport;
   if (layout.title) {
     ctx.fillStyle = shouldUseDarkTitle(card.nation) ? DARK : LIGHT;
-    const baseScaleX = getTextScale(card.title, 1.12, 1.02);
+    const baseScaleX = getTextScale(card.title, 0.9, 0.98);
     titleReport = fitText(
       ctx,
       card.title.toUpperCase(),
@@ -654,7 +662,7 @@ function drawText(
       Math.round(layout.title.size * titleAppearance.fontScale),
       fonts.title,
       baseScaleX * titleAppearance.scaleX,
-      titleAppearance.scaleY,
+      getTextScale(card.title, 1.1, 1) * titleAppearance.scaleY,
       titleAppearance.bold ? 800 : 600,
     );
   } else if (layout.text.titleY !== undefined) {
@@ -733,7 +741,7 @@ function drawKeywordLabels(
 ): void {
   const keywordLine = keywordLabels.join(", ");
   const scaleX = getTextScale(keywordLine, 1.02, 1) * appearance.scaleX;
-  const initialSize = Math.round(27 * appearance.fontScale);
+  const initialSize = Math.round((CJK_RE.test(keywordLine) ? 30 : 27) * appearance.fontScale);
   const minimumSize = Math.max(10, Math.round(18 * Math.min(1, appearance.fontScale)));
   const fontSize = getFittedKeywordFontSize(ctx, keywordLine, maxWidth, initialSize, minimumSize, fontFamily, scaleX);
   ctx.fillStyle = DARK;
@@ -804,7 +812,7 @@ function drawStatBoard(
       ? { fontSize, scaleX: HQ_DEFENSE_SCALE_X, scaleY: 1 }
       : resolveBoardNumberStyle(
           valueText,
-          { fontSize: fontSize + 2, scaleX: getTextScale(valueText, 1.18, 1.02), scaleY: 1 },
+          { fontSize: fontSize + 2, scaleX: getTextScale(valueText, 1.06, 1.02), scaleY: 1.15 },
           { fontSize: Math.max(38, fontSize - 8), scaleX: 0.86, scaleY: 0.98 },
         );
   const valueWeight = shape === "hq-shield" ? 700 : 900;
@@ -855,8 +863,8 @@ function drawReticleBoardFallback(ctx: CanvasRenderingContext2D, rect: Rect): vo
 }
 
 function drawStatBoardFallbackPath(ctx: CanvasRenderingContext2D, rect: Rect, shape: WearProtectedStatBoardShape): void {
-  const left = rect.x + 6;
-  const right = rect.x + rect.width - 6;
+  const left = rect.x + (shape === "hq-shield" ? 6 : 4);
+  const right = rect.x + rect.width - (shape === "hq-shield" ? 6 : 4);
   const centerX = rect.x + rect.width / 2;
   const top = rect.y + 4;
   const bottom = rect.y + rect.height - 4;
@@ -877,27 +885,20 @@ function drawStatBoardFallbackPath(ctx: CanvasRenderingContext2D, rect: Rect, sh
 
   if (shape === "inverted-shield") {
     ctx.moveTo(centerX, top);
-    ctx.lineTo(right - radius, upperShoulderY - radius);
-    ctx.quadraticCurveTo(right, upperShoulderY, right, upperShoulderY + radius);
-    ctx.lineTo(right, bottom - radius);
-    ctx.quadraticCurveTo(right, bottom, right - radius, bottom);
-    ctx.lineTo(left + radius, bottom);
-    ctx.quadraticCurveTo(left, bottom, left, bottom - radius);
+    ctx.quadraticCurveTo(right, top + 9, right, upperShoulderY + radius);
+    ctx.lineTo(right, bottom + 4);
+    ctx.lineTo(left, bottom + 4);
     ctx.lineTo(left, upperShoulderY + radius);
-    ctx.quadraticCurveTo(left, upperShoulderY, left + radius, upperShoulderY - radius);
+    ctx.quadraticCurveTo(left, top + 9, centerX, top);
     return;
   }
 
-  ctx.moveTo(left + radius, top);
-  ctx.lineTo(right - radius, top);
-  ctx.quadraticCurveTo(right, top, right, top + radius);
+  ctx.moveTo(left, top);
+  ctx.lineTo(right, top);
   ctx.lineTo(right, lowerShoulderY - radius);
-  ctx.quadraticCurveTo(right, lowerShoulderY, right - radius, lowerShoulderY + radius);
-  ctx.lineTo(centerX, bottom);
-  ctx.lineTo(left + radius, lowerShoulderY + radius);
-  ctx.quadraticCurveTo(left, lowerShoulderY, left, lowerShoulderY - radius);
-  ctx.lineTo(left, top + radius);
-  ctx.quadraticCurveTo(left, top, left + radius, top);
+  ctx.quadraticCurveTo(right, bottom - 5, centerX, bottom + 2);
+  ctx.quadraticCurveTo(left, bottom - 5, left, lowerShoulderY - radius);
+  ctx.lineTo(left, top);
 }
 
 function drawPrintWear(
@@ -1027,10 +1028,10 @@ function drawPaperToneVariation(ctx: CanvasRenderingContext2D, settings: PrintWe
   for (let i = 0; i < count; i += 1) {
     const x = Math.floor(nextNoise() * CARD_WIDTH);
     const y = Math.floor(nextNoise() * CARD_HEIGHT);
-    const width = 26 + Math.floor(nextNoise() * 160);
+    const width = 16 + Math.floor(nextNoise() * 54);
     const height = 2 + Math.floor(nextNoise() * 24);
     const warm = nextNoise() > 0.42;
-    const alpha = textureAlpha(0.022, 0.052, nextNoise(), settings.intensity * settings.mottle);
+    const alpha = textureAlpha(0.011, 0.024, nextNoise(), settings.intensity * settings.mottle);
     const angle = (nextNoise() - 0.5) * (0.28 + settings.randomness * 0.18);
     ctx.fillStyle = warm ? `rgba(169, 145, 92, ${alpha})` : `rgba(68, 61, 45, ${alpha})`;
     fillOrganicPatch(ctx, x, y, width / 2, height / 2, angle, nextNoise, 7);
@@ -1120,7 +1121,7 @@ function drawEdgeAging(ctx: CanvasRenderingContext2D, settings: PrintWearSetting
     const height = 2 + nextNoise() * 14;
     const alpha = textureAlpha(0.024, 0.055, nextNoise(), settings.intensity * settings.mottle);
     ctx.fillStyle = `rgba(54, 45, 30, ${alpha})`;
-    ctx.fillRect(x, y, width, height);
+    fillOrganicPatch(ctx, x, y, width / 2, height / 2, nextNoise() * Math.PI, nextNoise, 7);
   }
 }
 
@@ -1807,10 +1808,6 @@ function getRarityPipCount(rarityId: string): number {
     default:
       return 4;
   }
-}
-
-function isSpecialAttackKind(kind: CardKind): boolean {
-  return kind === "fighter" || kind === "bomber" || kind === "artillery";
 }
 
 function getAttackBoardShape(kind: CardKind): StatBoardShape {

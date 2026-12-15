@@ -41,16 +41,11 @@ gameplay, account, deck, batch-generation, or network-content platform.
   one renderer contract. The current browser baseline requires native
   `Intl.Segmenter`; the app does not ship a partial Unicode fallback.
 
+## Single-card workbench update
+
+The current branch adds the [visual calibration suite](visual-review.md), revised face geometry and paper, independent artwork color controls, and a single-card editor with click-to-focus controls. The existing project format remains readable.
+
 ## Next
-
-### 2. Representative Visual Baselines
-
-- Record a small fixed-environment baseline for representative card types and
-  text lengths.
-- State whether each baseline proves layout, selected elements, or whole-card
-  appearance.
-- Keep runtime comparison lightweight; do not turn it into a user-side baseline
-  manager or treat pixel drift as automatic proof of a defect.
 
 ### 3. Manual Accessibility Closure
 

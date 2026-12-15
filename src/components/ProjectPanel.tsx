@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { TonePanel } from "./TonePanel";
+import type { Tone } from "../artTone";
+import { useImperativeHandle, useEffect, useRef, useState, type ReactNode } from "react";
 import { CARD_TEXTURE_BOUNDS, normalizeCardSpec } from "../cardModel";
 import {
   CARD_EXPORT_SCALES,
@@ -55,7 +57,15 @@ type AssetPackStatus = {
   warnings: string[];
 };
 
+export type ProjectActions = {
+  open: () => void;
+  save: () => void;
+  show: (tab: WorkbenchTab) => void;
+};
+
 type ProjectPanelProps = {
+  actions?: React.Ref<ProjectActions>;
+  onToneChange: (tone: Tone, key?: string) => void;
   card: CardSpec;
   language: Language;
   text: UiText["projectPanel"];
@@ -248,6 +258,8 @@ export function AppearancePresetPicker({
 }
 
 export function ProjectPanel({
+  actions,
+  onToneChange,
   card,
   language,
   text,
@@ -290,6 +302,15 @@ export function ProjectPanel({
   usesProgramTexture,
   onTextureSettingChange,
 }: ProjectPanelProps) {
+  const importRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(actions, () => ({
+    open: () => importRef.current?.click(),
+    save: exportJson,
+    show: tab => {
+      setActiveTab(tab);
+      document.getElementById("workbench-tab-" + tab)?.focus();
+    },
+  }));
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("appearance");
   const [exportFormat, setExportFormat] = useState<CardExportFormat>("png");
   const [exportScale, setExportScale] = useState(1);
@@ -456,6 +477,7 @@ export function ProjectPanel({
 
       <div className="workbench-tab-content">
         <WorkbenchTabPanel activeTab={activeTab} tab="appearance">
+            <TonePanel tone={card.artTone} language={language} change={onToneChange} />
             <div className="project-section appearance-preset-section">
               <div className="section-heading">
                 <p>{text.appearancePresets}</p>
@@ -520,6 +542,10 @@ export function ProjectPanel({
         </WorkbenchTabPanel>
 
         <WorkbenchTabPanel activeTab={activeTab} tab="library">
+            <details className="fine-tune">
+              <summary>{language==="zh" ? "更多操作" : "More actions"}</summary>
+              <button type="button" className="danger-action" onClick={onCardReset}>{text.resetCard}</button>
+            </details>
             <div className="project-section">
               <div className="section-heading">
                 <p>{text.projectJson}</p>
@@ -529,7 +555,7 @@ export function ProjectPanel({
                 <button type="button" onClick={exportJson}>{text.saveJson}</button>
                 <label className="file-button">
                   {text.openJson}
-                  <input name="project-json-import" type="file" accept="application/json,.json" onChange={importJson} />
+                  <input ref={importRef} name="project-json-import" type="file" accept="application/json,.json" onChange={importJson} />
                 </label>
               </div>
             </div>
@@ -607,7 +633,7 @@ export function ProjectPanel({
 
       <footer className="workbench-footer">
         <div className="export-stack">
-          <button type="button" className="danger-action" onClick={onCardReset}>{text.resetCard}</button>
+          <small>{language === "zh" ? "自动草稿不含卡图，保存项目可保留卡图。" : "Drafts omit art. Save a project to keep it."}</small>
         </div>
         <div className="summary-list">
           <p><span>{text.output}</span><strong>{exportDimensions.width} × {exportDimensions.height} {exportFormat.toUpperCase()}</strong></p>

@@ -1,0 +1,152 @@
+{
+  "chromium": "158.0.8127.0",
+  "platform": "linux",
+  "rows": {
+    "24th_uan.zh": {
+      "title": 31.03,
+      "body": 27.16,
+      "paper": 12.43,
+      "frame": 20.4,
+      "costBoard": 29.55,
+      "attackBoard": 31.41,
+      "defenseBoard": 21.77,
+      "typeIcon": 19.92
+    },
+    "24th_uan.en": {
+      "title": 25.25,
+      "body": 24.36,
+      "paper": 16.8,
+      "frame": 20.19,
+      "costBoard": 29.67,
+      "attackBoard": 30.87,
+      "defenseBoard": 21.46,
+      "typeIcon": 19.86
+    },
+    "37mm_bofors_gun.zh": {
+      "title": 28.47,
+      "body": 20.85,
+      "paper": 12.2,
+      "frame": 20.3,
+      "costBoard": 27.78,
+      "attackBoard": 18.37,
+      "defenseBoard": 25,
+      "typeIcon": 24.63
+    },
+    "37mm_bofors_gun.en": {
+      "title": 20.12,
+      "body": 25.71,
+      "paper": 12.01,
+      "frame": 20.41,
+      "costBoard": 27.73,
+      "attackBoard": 18.23,
+      "defenseBoard": 24.8,
+      "typeIcon": 24.47
+    },
+    "a26_invader.zh": {
+      "title": 28.56,
+      "body": 9.44,
+      "paper": 12.06,
+      "frame": 20.18,
+      "costBoard": 31.48,
+      "attackBoard": 14.1,
+      "defenseBoard": 21.99,
+      "typeIcon": 16.82
+    },
+    "a26_invader.en": {
+      "title": 19.14,
+      "body": 9.54,
+      "paper": 12,
+      "frame": 20.21,
+      "costBoard": 31.43,
+      "attackBoard": 14,
+      "defenseBoard": 21.78,
+      "typeIcon": 16.83
+    },
+    "careless_talk.zh": {
+      "title": 23.7,
+      "body": 20.43,
+      "paper": 11.86,
+      "frame": 20.12,
+      "costBoard": 41.86,
+      "typeIcon": 16.09
+    },
+    "careless_talk.en": {
+      "title": 29.95,
+      "body": 22.73,
+      "paper": 17.49,
+      "frame": 20.19,
+      "costBoard": 41.9,
+      "typeIcon": 16.06
+    },
+    "cup_of_tea.zh": {
+      "title": 18.83,
+      "body": 20.31,
+      "paper": 12.66,
+      "frame": 20.39,
+      "costBoard": 41.97,
+      "typeIcon": 13.61
+    },
+    "cup_of_tea.en": {
+      "title": 24.96,
+      "body": 18.27,
+      "paper": 12.01,
+      "frame": 20.3,
+      "costBoard": 42.03,
+      "typeIcon": 13.41
+    },
+    "i16_ishak.zh": {
+      "title": 24.94,
+      "body": 9.47,
+      "paper": 12.07,
+      "frame": 20.46,
+      "costBoard": 29.45,
+      "attackBoard": 18.02,
+      "defenseBoard": 24.91,
+      "typeIcon": 15.97
+    },
+    "i16_ishak.en": {
+      "title": 28.35,
+      "body": 9.44,
+      "paper": 11.98,
+      "frame": 20.53,
+      "costBoard": 29.4,
+      "attackBoard": 18.02,
+      "defenseBoard": 24.86,
+      "typeIcon": 16
+    },
+    "t70.zh": {
+      "title": 10.2,
+      "body": 10.43,
+      "paper": 11.73,
+      "frame": 20.38,
+      "costBoard": 28.94,
+      "attackBoard": 30.8,
+      "defenseBoard": 24.55,
+      "typeIcon": 19.34
+    },
+    "t70.en": {
+      "title": 10.17,
+      "body": 10.14,
+      "paper": 11.72,
+      "frame": 20.42,
+      "costBoard": 28.89,
+      "attackBoard": 30.75,
+      "defenseBoard": 24.47,
+      "typeIcon": 19.36
+    },
+    "washington_hq.zh": {
+      "title": 15.71,
+      "body": 23.13,
+      "paper": 8.87,
+      "frame": 14.64,
+      "hqDefenseBoard": 21.47
+    },
+    "washington_hq.en": {
+      "title": 11.67,
+      "body": 29.53,
+      "paper": 13.38,
+      "frame": 10.88,
+      "hqDefenseBoard": 13.14
+    }
+  }
+}

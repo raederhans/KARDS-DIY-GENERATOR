@@ -36,6 +36,7 @@ export type CardAppearance = {
 };
 
 export type CardSpec = {
+  artTone?: import("./artTone").Tone;
   version: 1;
   keywordLanguage?: CardKeywordLanguage;
   kind: CardKind;

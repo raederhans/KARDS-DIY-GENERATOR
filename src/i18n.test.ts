@@ -38,7 +38,7 @@ describe("i18n", () => {
     expect(UI_TEXT.en.projectPanel.comparePng).toBe("Choose comparison image");
     expect(UI_TEXT.zh.projectPanel.exportWorkbench).toBe("导出设置");
     expect(UI_TEXT.zh.projectPanel.textureControls).toBe("纸张纹理");
-    expect(UI_TEXT.zh.projectPanel.textureCurrent).toBe("纸张纹理");
+    expect(UI_TEXT.zh.projectPanel.textureCurrent).toBe("已加载");
     expect(UI_TEXT.zh.projectPanel.textureFallback).toBe("生成纹理");
     expect(UI_TEXT.zh.projectPanel.textureIntensity).toBe("强度");
     expect(UI_TEXT.zh.projectPanel.randomTexture).toBe("换一种纹理");
