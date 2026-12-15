@@ -112,10 +112,14 @@ export function normalizeCardSpec(input: unknown): CardSpec {
     : DEFAULT_CARD.kind;
 
   const keywords = normalizeImportedKeywords(raw.keywords, raw.keywordLine);
+  const icon = (v:unknown) => typeof v==="string" && v.length<=220000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(v);
   const artTone = normalizeTone(raw.artTone);
 
   return {
     version: 1,
+    ...(icon(raw.nationIcon) ? {nationIcon:raw.nationIcon as string} : {}),
+    ...(icon(raw.setIcon) ? {setIcon:raw.setIcon as string} : {}),
+    ...(typeof raw.bannerColor==="string" && /^#[a-f0-9]{6}$/i.test(raw.bannerColor) ? {bannerColor:raw.bannerColor} : {}),
     ...(artTone ? { artTone } : {}),
     keywordLanguage: raw.keywordLanguage === "zh" || raw.keywordLanguage === "en"
       ? raw.keywordLanguage
@@ -162,6 +166,7 @@ function normalizeArtwork(artwork: Record<string, unknown>, crop: Record<string,
       y: clampNumber(crop.y, -300, 300, 0),
       scale: clampNumber(crop.scale, 0.6, 3, 1),
     },
+    ...(dataUrl && typeof artwork.galleryId==="string" && /^[a-z0-9-]{1,64}$/.test(artwork.galleryId) ? {galleryId:artwork.galleryId}:{}),
     dataUrl,
   };
 }

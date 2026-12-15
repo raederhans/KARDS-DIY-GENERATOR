@@ -99,3 +99,14 @@ PolyForm Perimeter 是源码可用许可证，不是开源许可证。它允许�
 - JavaScript 与开发依赖：继续受各自软件包声明的许可证约束。
 
 本说明用于描述仓库的许可边界，不代表确认对排除材料的任何具体使用均为合法，也不构成法律意见。
+
+## Gallery / 卡图素材库
+
+[Per-image sources and artists](public/gallery/index.json) · [Review process](research/README.md)
+
+The 16 historical paintings are marked public domain in the US by their linked source pages. This label is jurisdiction-specific. Thumbnails and display images are resized WebP conversions. The following model illustrations and their converted versions are distributed under [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+- [Transport study](https://commons.wikimedia.org/wiki/File:Munitionsschlepper_I_A.jpeg) by Spike78
+- [Grey model study](https://commons.wikimedia.org/wiki/File:CAD_Koenigstiger.jpeg) by Vdv-r31
+
+公开分享模型图或其改编时请标注作者、原作链接、许可链接和改动，改编作品沿用相同许可。模型图已转为 WebP 并制作缩略图。16 幅绘画的 PD-US 标注按来源页记录，仅指美国。导出的图片不自动印上署名，发布时请附上相应信息。

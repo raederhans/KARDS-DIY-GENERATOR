@@ -1,3 +1,4 @@
+import {useMark} from "./components/CustomMarks";
 import { CARD_KINDS } from "./presets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { normalizeCardSpec } from "./cardModel";
@@ -407,9 +408,13 @@ function App() {
   }, [devPreviewCatalog]);
 
   const previewCard = useMemo(() => normalizeCardSpec(card), [card]);
+  const nationIcon=useMark(previewCard.nationIcon);
+  const setIcon=useMark(previewCard.setIcon);
+  const marksReady=(!previewCard.nationIcon||!!nationIcon)&&(!previewCard.setIcon||!!setIcon);
   const textureSettings = previewCard.appearance.texture;
   const renderOptions = useMemo(
     () => ({
+      nationIcon,setIcon,
       assets: assetPack,
       fonts: assetPack?.fonts,
       fallbackArtworkImage: defaultArtworkImage,
@@ -420,9 +425,9 @@ function App() {
       textureRandomness: textureSettings.randomness,
       textureMottle: textureSettings.mottle,
     }),
-    [assetPack, defaultArtworkImage, language, textureImage, textureSettings],
+    [assetPack, defaultArtworkImage, language, textureImage, textureSettings,nationIcon,setIcon],
   );
-  const textFitReady = fontsReady
+  const textFitReady = marksReady && fontsReady
     && cardRenderSnapshot?.fontsReady === true
     && cardRenderSnapshot.card === previewCard
     && cardRenderSnapshot.renderOptions === renderOptions
@@ -980,7 +985,7 @@ function App() {
 
   useEffect(() => {
     function handleHistoryKeyDown(event: KeyboardEvent) {
-      if (newDialog.current?.open || isHelpOpen || event.defaultPrevented || isEditableHistoryTarget(event.target)) {
+      if (document.querySelector("dialog[open]") || isHelpOpen || event.defaultPrevented || isEditableHistoryTarget(event.target)) {
         return;
       }
       const shortcut = getEditorHistoryShortcut(event);
@@ -1091,6 +1096,7 @@ function App() {
           onCardKindChange={handleCardKindChange}
         />
         <CardCanvas
+          onSelectArt={art=>updateArtwork(art,editorState.artworkRevision,beginArtworkUpload())}
           onEditField={editField}
           onCompare={() => setShowReferenceComparison(show => !show)}
           card={previewCard}

@@ -36,6 +36,9 @@ export type CardAppearance = {
 };
 
 export type CardSpec = {
+  nationIcon?: string;
+  setIcon?: string;
+  bannerColor?: string;
   artTone?: import("./artTone").Tone;
   version: 1;
   keywordLanguage?: CardKeywordLanguage;
@@ -63,6 +66,7 @@ export type CardSpec = {
       y: number;
       scale: number;
     };
+    galleryId?: string;
     dataUrl?: string;
   };
   appearance: CardAppearance;

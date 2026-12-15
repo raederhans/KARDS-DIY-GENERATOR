@@ -1,0 +1,290 @@
+[
+  {
+    "id": "red-arrow",
+    "zh": "巴布亚的红箭师",
+    "en": "Red Arrow at War",
+    "artist": "Michael Gnatek",
+    "kind": "infantry",
+    "tags": "丛林 Papua Pacific 太平洋",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Arrow_at_War_by_Michael_Gnatek.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "40433eaf61b5e767a1900f5ae6e24efe77f329cfea8d2d5c6fb1d42c0b999197",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "normandy",
+    "zh": "飞越诺曼底",
+    "en": "Mission Over Normandy",
+    "artist": "William S. Phillips",
+    "kind": "fighter",
+    "tags": "欧洲 空军 France",
+    "source": "https://commons.wikimedia.org/wiki/File:Mission_Over_Normandy_by_William_S._Phillips.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "8c7bdd07d7a7e4454687333b3e63811460249d6592a25bf4796e92460bbce038",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "bataan",
+    "zh": "巴丹公路",
+    "en": "Roadblock on the Road to Bataan",
+    "artist": "Don Millsap",
+    "kind": "tank",
+    "tags": "装甲 菲律宾 步兵 Luzon",
+    "source": "https://commons.wikimedia.org/wiki/File:Roadblock_on_the_Road_to_Bataan,_Luzon,_Philippine_Islands,_December_26,_1941.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "29c2249c93bc01113a4b844ae1924603d0d3b6c77b432f1bd5c50d2a507b1f6a",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "winter",
+    "zh": "冬季防线",
+    "en": "The Red Bull in the Winter Line",
+    "artist": "Donna Neary",
+    "kind": "infantry",
+    "tags": "山地 意大利 Italy",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Red_Bull_in_the_Winter_Line.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "60e882c5c1e3587272187c2066bbd4655ce645793070e97d9526ac0131824011",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "luzon",
+    "zh": "吕宋岛巡逻队",
+    "en": "Cuidado, Take Care, Bushmasters!",
+    "artist": "US Army Center of Military History",
+    "kind": "infantry",
+    "tags": "菲律宾 丛林 Luzon",
+    "source": "https://commons.wikimedia.org/wiki/File:Cuidado_-_Take_Care,_Bushmasters!.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "2021124952da32909fc35c0dcef22d23f899db899284d34f81badcccbe5c89f4",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "corsica",
+    "zh": "科西嘉的法国机群",
+    "en": "French Spitfire, Corsica",
+    "artist": "Rudolph von Ripper",
+    "kind": "fighter",
+    "tags": "法国 机场 France 空军",
+    "source": "https://commons.wikimedia.org/wiki/File:French_Spitfire,_Corsica_by_Rudolph_von_Ripper.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "098ca1640e344b759222901e147d11b2f258791ae1a860f5a1b20fd32afcf4fb",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "saipan",
+    "zh": "塞班岛登陆",
+    "en": "An LVT Comes Ashore, Saipan",
+    "artist": "William F. Draper",
+    "kind": "support",
+    "tags": "登陆 太平洋 Pacific",
+    "source": "https://commons.wikimedia.org/wiki/File:Draper_(1944)_An_LVT_Comes_Ashore,_Saipan.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "a9612970d1bc27026be2258cc35b3c1bf0942676a7900e0b38b1e9ae679f1154",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "crew",
+    "zh": "舰上炮班",
+    "en": "Gun Crew",
+    "artist": "McClelland Barclay",
+    "kind": "artillery",
+    "tags": "海军 Navy",
+    "source": "https://commons.wikimedia.org/wiki/File:Gun_Crew_Loading_a_5%22_38_Caliber_Gun.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "35d158158d02ce0cdb3fd2bb20b3506d249a3f1304c23551a234fdbcafa0eb7c",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "utah",
+    "zh": "犹他滩头",
+    "en": "Utah Beach",
+    "artist": "Joseph Gary Sheahan",
+    "kind": "infantry",
+    "tags": "登陆 法国 France",
+    "source": "https://commons.wikimedia.org/wiki/File:Utah_Beach_-_Joseph_Gary_Sheahan.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "9c7b1272336ec2e4a3b94e04ae9ed11c5c2e79d2a2f2b7ff5377032edc16c1ba",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "henderson",
+    "zh": "亨德森机场上空",
+    "en": "Henderson Field",
+    "artist": "Ted Wilbur",
+    "kind": "fighter",
+    "tags": "黑白 太平洋 Pacific",
+    "source": "https://commons.wikimedia.org/wiki/File:HendersonMarineWildcatWatercolor.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "bc4cb00f114cdf4d64ac41ae8d7e71054eb7fb3f3c244da24d602f4c5010881e",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "medic",
+    "zh": "徒手救援",
+    "en": "The Man Without a Gun",
+    "artist": "Lawrence Beall Smith",
+    "kind": "infantry",
+    "tags": "医疗 救护 Medic",
+    "source": "https://commons.wikimedia.org/wiki/File:%22The_Man_Without_a_Gun%22_-_painting_by_Lawrence_Beall_Smith.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "f2dfb442707d3d574331696646d6b523eb882f746c6c73df28303d3e4d12dca6",
+    "focus": [
+      0.5,
+      0.36
+    ]
+  },
+  {
+    "id": "spencer",
+    "zh": "大西洋护航",
+    "en": "Spencer in the Atlantic",
+    "artist": "Hunter Wood",
+    "kind": "support",
+    "tags": "海军 黑白 Navy",
+    "source": "https://commons.wikimedia.org/wiki/File:USCGC_Spencer_(WPG-36)_attacking_German_U-boat,_painting_by_CBM_Hunter_Wood,_WWII_(40397646302).jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "c944fb4ba61c4a34a89dc650234642470f62aa0a6e932bb48b854a754b8e7f6f",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "sailor",
+    "zh": "水兵",
+    "en": "Sailor",
+    "artist": "McClelland Barclay",
+    "kind": "artillery",
+    "tags": "海军 Navy",
+    "source": "https://commons.wikimedia.org/wiki/File:Sailor_Loading_Fixed_Ammunition.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "bc8695375d1042762736c2694de8e40d55efc992d6a9a868cf2fc8ed1c91bf06",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "omaha",
+    "zh": "奥马哈海滩",
+    "en": "Monsters at Omaha Beach",
+    "artist": "Lawrence Beall Smith",
+    "kind": "support",
+    "tags": "登陆 法国 France",
+    "source": "https://commons.wikimedia.org/wiki/File:%22Monsters_at_Omaha_Beach%22_-_original_D-Day_%2B_Normandy_Invasion_painting_by_Lawrence_Beall_Smith.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "0684be67fa7eb6e8d3964b64aae20e2c963a05f77666bb54377039610fed813a",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "inferno",
+    "zh": "战地烈焰",
+    "en": "Inferno",
+    "artist": "William F. Draper",
+    "kind": "support",
+    "tags": "太平洋 烟雾 Pacific",
+    "source": "https://commons.wikimedia.org/wiki/File:Inferno_by_William_F._Draper.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "7f10c9e210be9f2363ff972c21399c9a97bcc043198060ef7502b8ebec11dae6",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "canal",
+    "zh": "运河远景",
+    "en": "View of the Mussolini Canal",
+    "artist": "Rudolph von Ripper",
+    "kind": "support",
+    "tags": "意大利 Italy",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_the_Mussolini_Canal_by_Rudolph_von_Ripper.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "da0c5e6cbc48e310d2e2d4d586f3ae253d688eff1d05b933798c9296d7ffdb49",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "model-transport",
+    "zh": "后勤车辆 · 模型试验",
+    "en": "Transport study",
+    "artist": "Spike78",
+    "kind": "model",
+    "tags": "装甲 车辆 3D model",
+    "source": "https://commons.wikimedia.org/wiki/File:Munitionsschlepper_I_A.jpeg",
+    "license": "CC BY-SA 4.0",
+    "medium": "model",
+    "originalSHA256": "a813c74a2560bf0e788e7f4ccc898c7c903b13d54417b00e85b0461dae5a8f41",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "model-grey",
+    "zh": "灰模 · 模型试验",
+    "en": "Grey model study",
+    "artist": "Vdv-r31",
+    "kind": "model",
+    "tags": "装甲 车辆 3D model",
+    "source": "https://commons.wikimedia.org/wiki/File:CAD_Koenigstiger.jpeg",
+    "license": "CC BY-SA 4.0",
+    "medium": "model",
+    "originalSHA256": "7ba9784aed9592809b59f1bcb2f95ea16dceb71991a5bf2fbe8051402a57e41a",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  }
+]

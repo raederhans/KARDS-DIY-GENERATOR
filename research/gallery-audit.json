@@ -1,0 +1,162 @@
+{
+  "inputs": {
+    "toolbox": "46ae1b3d5908fc289432e99c97708c7c4c91a3ccc56265af0fd68c3c6bf88298",
+    "arsenal": "b74cf17c09243c16ba7078cb6635cbd47c0f9675be610690032107ee20109286",
+    "comet": "1637d7fe548e3086ac3f4eb76c239a4ad63ec5d4d986704a991c3ee958739729"
+  },
+  "catalog": "d47f5920807ebf640e6f03d51ea693cdf677c5d0c8e97a5869dea2152b4fed7e",
+  "index": "ec4e231816fe65a79630482a407bd0a4c62f6c30507d4b355439a3a9f20ddda7",
+  "opencv": "5.1.0",
+  "control": {
+    "distance": 18,
+    "inliers": 158,
+    "nearest": "13th_engineers_battalion",
+    "local": "pack/24th_uan"
+  },
+  "images": {
+    "red-arrow": {
+      "sha256": "d5dff013d1e9332eae0710a7faf8ab2ac0d23479b38c9578763ed4d9f6215991",
+      "thumb": "3bc91b550415deec6507b59de891e44593077009bb0b234f9e230857671603ab",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "432_infantry_regiment",
+      "status": "clear"
+    },
+    "normandy": {
+      "sha256": "2cd0b94e51ac9e67d0e1b3a53b1792acbb527f3ec9b1316c25222cd55f91661f",
+      "thumb": "24027038800854334c93c42944cd2a47e7941a6970668032e4bb760c7b8ae6c7",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "tactical_maneuvers",
+      "status": "clear"
+    },
+    "bataan": {
+      "sha256": "71b0e87f7a065030077e5fdc8f67d861da7bf800c3c12574876c806ed8375caa",
+      "thumb": "d19b0ac3f0d2ab7a4e79ba623a35c1272ce9569e0e5e7cb7fff8efeff331e587",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "five_year_plan",
+      "status": "clear"
+    },
+    "winter": {
+      "sha256": "e9513eb07b133e0d2c0c514f511852d16e13e8feec8ff94061e813796fdb9027",
+      "thumb": "5f08978fabe36d26f538a6145ccf4443be55545af3e8de911cb01b780c61bfbc",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "ijn_shinano",
+      "status": "clear"
+    },
+    "luzon": {
+      "sha256": "c6725c3533a4bbfd330141b959328e9cc68e6f225a0d01b0ff24a12c4df71815",
+      "thumb": "7bf431bd742b3b967f4d4faff39ea4aa2e6b902f7a9a62be34624f9aa47671c8",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "12th_guards_mechanised",
+      "status": "clear"
+    },
+    "corsica": {
+      "sha256": "5cc306c74bc5322d35f64d76b80ddfcb2ce88d86473c5a0fe9d1390cfc24c06a",
+      "thumb": "3fe7ddd1816dc556e88e69f7c5de6e33d2a62dec77133f7ffa0eb7242271f0e3",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "valentine_mk_ii",
+      "status": "clear"
+    },
+    "saipan": {
+      "sha256": "c01204f55ec63e45eb6ad237b004321550bb86af5795b622c8afd7f267ba0f75",
+      "thumb": "2b25404fd7818070e959f2c299100abb15cbae4a36b575ca0c291c32c10071f6",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "4e_brigade",
+      "status": "clear"
+    },
+    "crew": {
+      "sha256": "0c9b7f50e41c0c5a931dd6700072118e835013a67075602145b2822d16e8af9c",
+      "thumb": "d181f61e1edd800695c02b019fde601eb5a6bef6b6baa07133401227354ff14b",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "yak_7",
+      "status": "clear"
+    },
+    "utah": {
+      "sha256": "fda2ed5b7ba68cdd24f0892a06aee59b0ee082662f7426c665cbe02d63535176",
+      "thumb": "82f0d4e232db0d6a18c463c20ae334679ea7119aa8568dc4fcd2e41592d444bd",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "katyusha",
+      "status": "clear"
+    },
+    "henderson": {
+      "sha256": "e66b15c179f91d6f239c366e3548ee000f85e0d80974af5cbe02be1ee2a297a2",
+      "thumb": "1aa76d22e3746d73b32fd5d93bc2ee95c86ba3fcb3ccd61280678b36777a7606",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "conquest",
+      "status": "clear"
+    },
+    "medic": {
+      "sha256": "a8db712cfa483b751f11b66dc9b70f68c69df1b983dda7ada16f49b8e68a6681",
+      "thumb": "9d5575187604b2c17d7f7d8f321bd512fe2938165c1ac4939cff6c78f0f446d1",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "magic",
+      "status": "clear"
+    },
+    "spencer": {
+      "sha256": "f37d0ac4de4f0edbc2657213cd9cdf31df32ea2a88dbac767f635a31417c96ba",
+      "thumb": "fe2bab5c3dce658f9893240977a05f1dd4df99f801784ac612edb2e6de1a73bd",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "humber_mk_iv",
+      "status": "clear"
+    },
+    "sailor": {
+      "sha256": "5d0317439bbb17b5098a26f3e73d98f1dddf14ce616849992a97f69a01f428b1",
+      "thumb": "7c6e0cd813ea4d5d53208a8a28a95de172e3fc78c7f12a5dc8c034db80e76aba",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "sniped",
+      "status": "clear"
+    },
+    "omaha": {
+      "sha256": "9fd776f6ff28a5ed57898c5c8dcfde3782dc8a5f263a8716db25f4db2d7c4a62",
+      "thumb": "d76c414ccdcf2e366f240232c3b13984f308d6ad196c25d401fb96f6b6e8ed77",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "ijn_yamato",
+      "status": "clear"
+    },
+    "inferno": {
+      "sha256": "a157165ec044e8be82b96326066d9817c104e38383aface7a411ceb653133eec",
+      "thumb": "93bae5eb6ab5f06186e8d8fb3e18d56e3c0fc014ccd36e1dbc5e8258c983a61a",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "38th_independent",
+      "status": "clear"
+    },
+    "canal": {
+      "sha256": "da46d6b5e928884666b172f06e56498076119621190d2f898a595e391ddcf183",
+      "thumb": "2f9fb3ccce5eb344950cdbf5cfaedb95b663c6b7c81b0418e504effe582ed7f5",
+      "distance": 18,
+      "inliers": 0,
+      "nearest": "timely_supplies",
+      "status": "clear"
+    },
+    "model-transport": {
+      "sha256": "c9faeda6e5a71c270ade2b7a16210de43cc80a7bd39385c0543ef8483b24e7a3",
+      "thumb": "8a684f27e2706ce13497ada369942e52b85fa2327197167cc275bb4956622aa7",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "albacore_mk_i",
+      "status": "clear"
+    },
+    "model-grey": {
+      "sha256": "d4c0c661f2bb845a853f71076b6a0c4142aadd560e157a9cf3c635d7ca52d98f",
+      "thumb": "cd5f5391928c79494ee362f9e32ff9c6903b64aec273a5f39fc199951c617313",
+      "distance": 16,
+      "inliers": 0,
+      "nearest": "b26_marauder",
+      "status": "clear"
+    }
+  }
+}

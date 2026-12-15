@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ploesti",
+    "zh": "普洛耶什蒂上空",
+    "en": "Fire Over Ploesti",
+    "artist": "Roy Grinnell",
+    "kind": "bomber",
+    "tags": "空军 罗马尼亚 Romania",
+    "source": "https://commons.wikimedia.org/wiki/File:Fire_Over_Ploesti_by_Roy_Grinnell.jpg",
+    "license": "PD-US",
+    "medium": "painting",
+    "originalSHA256": "a1846cf06af3d1ed0c4df0ff2f7dcca0c41d6f4af6ea1c83d4bde6886e7f8caa",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "sha256": "3c0f9f6fa325ccccde6220fbe3f00f4eeb5ccc27997c41f9efa489b7e3a7c9dd",
+    "thumb": "f4ec0a6ce422a323ce06eb2d446792da7eef7d4abf13c115525975293b56b566",
+    "distance": 18,
+    "inliers": 209,
+    "nearest": "b24j",
+    "local": "b24_liberator",
+    "status": "hold",
+    "review": "Same painting confirmed visually. First pass counted orientations separately. Pair retested with distinct points.",
+    "pairRetest": {
+      "distance": 32,
+      "inliers": 199,
+      "nearest": "b24_liberator",
+      "local": "b24_liberator"
+    }
+  }
+]
