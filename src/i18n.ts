@@ -31,11 +31,11 @@ export const UI_TEXT = {
       quickSteps: [
         {
           title: "Build the card face",
-          body: "Choose the card type and nation in the left panel, then enter the title, text, keywords, and values.",
+          body: "Choose New and a card type. Click text, icons or values on the preview to focus their fields. Expand a style section for fine adjustments.",
         },
         {
           title: "Adjust the artwork",
-          body: "Upload an image or apply reference artwork. Drag inside the image area to reposition it and scroll to zoom.",
+          body: "Double-click the artwork to replace it. Drag to reposition and scroll to zoom. Appearance adjusts the image separately from the paper.",
         },
         {
           title: "Save or export",
@@ -144,7 +144,7 @@ export const UI_TEXT = {
       appearancePreset: "Preset",
       applyAppearancePreset: "Apply appearance preset",
       textureControls: "Paper texture",
-      textureCurrent: "Paper texture",
+      textureCurrent: "Loaded",
       textureFallback: "Generated texture",
       textureIntensity: "Strength",
       textureRandomness: "Randomness",
@@ -283,11 +283,11 @@ export const UI_TEXT = {
       quickSteps: [
         {
           title: "构建卡面",
-          body: "在左栏选择卡种和阵营，再填写标题、正文、词条与数值。",
+          body: "点击新建选择卡种。点击预览上的文字、图标或数值可定位到左栏对应字段。展开样式可微调排版。",
         },
         {
           title: "调整卡图",
-          body: "上传图片或套用参考卡图。在图像区域拖动可调整位置，滚动鼠标滚轮可缩放。",
+          body: "双击卡图换图，拖动调整位置，滚轮缩放。外观面板可分别调整卡图色彩和纸张纹理。",
         },
         {
           title: "保存或导出",
@@ -296,7 +296,7 @@ export const UI_TEXT = {
       ],
       workspaceTitle: "工作台各自负责什么",
       workspaceItems: [
-        { title: "外观", body: "应用五种已序列化的外观预设之一、调整纸张纹理，或加载本地风格包。" },
+        { title: "外观", body: "调整卡图色彩、文字和纸张纹理，或加载本地风格包。" },
         { title: "卡库", body: "打开项目文件，并在所选文件夹中管理可重复使用的卡牌。" },
         { title: "导出", body: "选择格式、分辨率、图像调整和保存位置。" },
         { title: "参考", body: "搜索或使用随应用提供的参考卡，并定位与所选图片之间的视觉差异。" },
@@ -396,7 +396,7 @@ export const UI_TEXT = {
       appearancePreset: "预设",
       applyAppearancePreset: "应用外观预设",
       textureControls: "纸张纹理",
-      textureCurrent: "纸张纹理",
+      textureCurrent: "已加载",
       textureFallback: "生成纹理",
       textureIntensity: "强度",
       textureRandomness: "随机度",

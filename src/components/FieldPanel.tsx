@@ -29,6 +29,7 @@ import {
 import { readBrowserFile } from "../browserFiles";
 
 type FieldPanelProps = {
+  focusRequest?: { name: string };
   card: CardSpec;
   artworkRevision: number;
   language: Language;
@@ -120,6 +121,7 @@ export function applyKeywordSelection(card: CardSpec, keywordIds: string[]): Car
 }
 
 export function FieldPanel({
+  focusRequest,
   card,
   artworkRevision,
   language,
@@ -150,6 +152,26 @@ export function FieldPanel({
     : currentBodyBoldFeedback === "ready"
       ? text.bodyBoldReady
       : text.bodyBoldHint;
+
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!focusRequest) return;
+    const field = panel.current?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      '[name="' + focusRequest.name + '"]',
+    );
+    if (!field) return;
+    const section = field.closest(".field-section-body");
+    if (section?.hasAttribute("hidden")) {
+      const id = section.id.replace("field-section-", "") as FieldPanelSectionId;
+      setCollapsedSections(prev => ({ ...prev, [id]: false }));
+    }
+    const frame = requestAnimationFrame(() => {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block:"nearest" });
+      if (field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement && field.type !== "file")) field.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
 
   function update(next: Partial<CardSpec>, mergeKey?: string) {
     onCardChange((currentCard) => ({ ...currentCard, ...next }), mergeKey);
@@ -508,348 +530,7 @@ export function FieldPanel({
   }
 
   return (
-    <aside className="panel field-panel" aria-label={text.aria}>
-      <FieldPanelSection
-        id="artwork"
-        title={text.artwork}
-        collapsed={Boolean(collapsedSections.artwork)}
-        toggleLabel={text.toggleSection(text.artwork)}
-        onToggle={toggleSection}
-      >
-        <div
-          className={`artwork-drop-zone${isArtworkDragActive ? " is-drag-active" : ""}`}
-          onDragEnter={handleArtworkDragEnter}
-          onDragOver={handleArtworkDragOver}
-          onDragLeave={handleArtworkDragLeave}
-          onDrop={handleArtworkDrop}
-        >
-          <div className="field-block">
-            <input
-              aria-label={text.artwork}
-              name="artwork-upload"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleArtworkUpload}
-            />
-          </div>
-
-          <div className="crop-grid">
-            <label className="crop-control">
-              <span className="crop-control-header">
-                <span>{text.artX}</span>
-                <input
-                  className="crop-value-input"
-                  name="artwork-crop-x-value"
-                  type="number"
-                  min="-300"
-                  max="300"
-                  step="1"
-                  value={card.artwork.crop.x}
-                  onChange={(event) => updateCrop("x", event.target.value)}
-                />
-              </span>
-              <input
-                name="artwork-crop-x"
-                type="range"
-                min="-300"
-                max="300"
-                value={card.artwork.crop.x}
-                onChange={(event) => updateCrop("x", event.target.value)}
-              />
-            </label>
-            <label className="crop-control">
-              <span className="crop-control-header">
-                <span>{text.artY}</span>
-                <input
-                  className="crop-value-input"
-                  name="artwork-crop-y-value"
-                  type="number"
-                  min="-300"
-                  max="300"
-                  step="1"
-                  value={card.artwork.crop.y}
-                  onChange={(event) => updateCrop("y", event.target.value)}
-                />
-              </span>
-              <input
-                name="artwork-crop-y"
-                type="range"
-                min="-300"
-                max="300"
-                value={card.artwork.crop.y}
-                onChange={(event) => updateCrop("y", event.target.value)}
-              />
-            </label>
-            <label className="crop-control">
-              <span className="crop-control-header">
-                <span>{text.zoom}</span>
-                <input
-                  className="crop-value-input"
-                  name="artwork-crop-scale-value"
-                  type="number"
-                  min="0.6"
-                  max="3"
-                  step="0.05"
-                  value={card.artwork.crop.scale}
-                  onChange={(event) => updateCrop("scale", event.target.value)}
-                />
-              </span>
-              <input
-                name="artwork-crop-scale"
-                type="range"
-                min="0.6"
-                max="3"
-                step="0.05"
-                value={card.artwork.crop.scale}
-                onChange={(event) => updateCrop("scale", event.target.value)}
-              />
-            </label>
-          </div>
-        </div>
-      </FieldPanelSection>
-
-      <FieldPanelSection
-        id="title"
-        title={text.title}
-        collapsed={Boolean(collapsedSections.title)}
-        toggleLabel={text.toggleSection(text.title)}
-        onToggle={toggleSection}
-      >
-        <div className="field-block">
-          <input
-            aria-label={text.title}
-            aria-describedby={textFitReport?.title ? "title-text-fit-status" : undefined}
-            name="card-title"
-            value={card.title}
-            maxLength={TITLE_MAX_LENGTH}
-            onChange={(event) => update({ title: event.target.value }, getFieldPanelMergeKey("text", "title"))}
-          />
-          {textFitReport?.title ? (
-            <TextFitStatus id="title-text-fit-status" label={text.title} report={textFitReport.title} text={text} />
-          ) : null}
-        </div>
-        <div className="text-appearance-grid" aria-label={text.titleAppearance}>
-          <TextAppearanceRange
-            label={text.fontSize}
-            name="card-title-font-scale"
-            value={card.appearance.text.title.fontScale}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
-            onChange={(value) => updateTextAppearance("title", { fontScale: value })}
-          />
-          <TextAppearanceRange
-            label={text.horizontalScale}
-            name="card-title-scale-x"
-            value={card.appearance.text.title.scaleX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
-            onChange={(value) => updateTextAppearance("title", { scaleX: value })}
-          />
-          <TextAppearanceRange
-            label={text.verticalScale}
-            name="card-title-scale-y"
-            value={card.appearance.text.title.scaleY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
-            onChange={(value) => updateTextAppearance("title", { scaleY: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetX}
-            name="card-title-offset-x"
-            value={card.appearance.text.title.offsetX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
-            onChange={(value) => updateTextAppearance("title", { offsetX: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetY}
-            name="card-title-offset-y"
-            value={card.appearance.text.title.offsetY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
-            onChange={(value) => updateTextAppearance("title", { offsetY: value })}
-          />
-          <label className="text-toggle">
-            <span>{text.titleBold}</span>
-            <input
-              name="card-title-bold"
-              type="checkbox"
-              checked={card.appearance.text.title.bold}
-              onChange={(event) => updateTextAppearance("title", { bold: event.target.checked })}
-            />
-          </label>
-        </div>
-      </FieldPanelSection>
-
-      {card.kind !== "hq" ? (
-        <FieldPanelSection
-          id="keywords"
-          title={text.keywords}
-          collapsed={Boolean(collapsedSections.keywords)}
-          toggleLabel={text.toggleSection(text.keywords)}
-          onToggle={toggleSection}
-        >
-        <div className="field-block keyword-field">
-          <div className="keyword-chip-list">
-            {selectedKeywordIds.map((keywordId, index) => {
-              const keyword = KEYWORD_PRESETS.find((keywordOption) => keywordOption.id === keywordId);
-              const label = keyword ? translateKeywordLabel(language, keyword.id, keyword.label) : keywordId;
-              const isDragging = keywordDrag?.keywordId === keywordId;
-              const chipTransform = getKeywordChipTransform(keywordId, index);
-              return (
-                <button
-                  key={keywordId}
-                  type="button"
-                  className={`keyword-chip${isDragging ? " is-dragging" : ""}${chipTransform && !isDragging ? " is-shifting" : ""}`}
-                  data-keyword-chip="true"
-                  data-keyword-id={keywordId}
-                  aria-label={text.removeKeyword(label)}
-                  style={chipTransform ? { transform: chipTransform } : undefined}
-                  onClick={() => handleKeywordClick(keywordId)}
-                  onPointerDown={(event) => handleKeywordPointerDown(event, keywordId, index)}
-                  onPointerMove={(event) => handleKeywordPointerMove(event, keywordId)}
-                  onPointerUp={(event) => handleKeywordPointerUp(event, keywordId)}
-                  onPointerCancel={(event) => handleKeywordPointerCancel(event, keywordId)}
-                >
-                  <span>{label}</span>
-                  <strong aria-hidden="true">×</strong>
-                </button>
-              );
-            })}
-          </div>
-          <select
-            aria-label={text.keywords}
-            name="card-keyword-add"
-            value=""
-            disabled={selectedKeywordIds.length >= MAX_CARD_KEYWORDS || availableKeywords.length === 0}
-            onChange={(event) => addKeyword(event.target.value)}
-          >
-            <option value="">{text.addKeyword}</option>
-            {availableKeywords.map((keyword) => (
-              <option key={keyword.id} value={keyword.id}>
-                {translateKeywordLabel(language, keyword.id, keyword.label)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="text-appearance-grid" aria-label={text.keywordAppearance}>
-          <TextAppearanceRange
-            label={text.fontSize}
-            name="card-keyword-font-scale"
-            value={card.appearance.text.keywords.fontScale}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
-            onChange={(value) => updateTextAppearance("keywords", { fontScale: value })}
-          />
-          <TextAppearanceRange
-            label={text.horizontalScale}
-            name="card-keyword-scale-x"
-            value={card.appearance.text.keywords.scaleX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
-            onChange={(value) => updateTextAppearance("keywords", { scaleX: value })}
-          />
-          <TextAppearanceRange
-            label={text.verticalScale}
-            name="card-keyword-scale-y"
-            value={card.appearance.text.keywords.scaleY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
-            onChange={(value) => updateTextAppearance("keywords", { scaleY: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetX}
-            name="card-keyword-offset-x"
-            value={card.appearance.text.keywords.offsetX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
-            onChange={(value) => updateTextAppearance("keywords", { offsetX: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetY}
-            name="card-keyword-offset-y"
-            value={card.appearance.text.keywords.offsetY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
-            onChange={(value) => updateTextAppearance("keywords", { offsetY: value })}
-          />
-        </div>
-        </FieldPanelSection>
-      ) : null}
-
-      <FieldPanelSection
-        id="body"
-        title={text.body}
-        collapsed={Boolean(collapsedSections.body)}
-        toggleLabel={text.toggleSection(text.body)}
-        onToggle={toggleSection}
-      >
-        <div className="field-block body-field">
-          <div className="body-effect-buttons" aria-label={text.addBodyEmphasis}>
-            <button
-              type="button"
-              className="body-effect-button"
-              onClick={addBodyBoldMarkers}
-              aria-label={text.addBodyBold}
-              aria-describedby="body-bold-feedback"
-            >
-              {text.addBodyBold}
-            </button>
-            {BODY_EFFECT_PRESETS.map((preset) => (
-              <button key={preset.id} type="button" className="body-effect-button" onClick={() => insertBodyEffect(preset.id)}>
-                {getBodyEffectPresetLabel(language, preset.id)}
-              </button>
-            ))}
-          </div>
-          <textarea
-            aria-label={text.body}
-            aria-describedby={textFitReport?.body ? "body-bold-feedback body-text-fit-status" : "body-bold-feedback"}
-            ref={bodyTextareaRef}
-            name="card-body"
-            value={card.body}
-            rows={5}
-            maxLength={BODY_MAX_LENGTH}
-            onChange={(event) => {
-              setBodyBoldFeedback(null);
-              update({ body: event.target.value }, getFieldPanelMergeKey("text", "body"));
-            }}
-          />
-          <p id="body-bold-feedback" className="status-line" role="status" aria-live="polite">
-            {bodyBoldFeedbackText}
-          </p>
-          {textFitReport?.body ? (
-            <TextFitStatus id="body-text-fit-status" label={text.body} report={textFitReport.body} text={text} />
-          ) : null}
-        </div>
-        <div className="text-appearance-grid" aria-label={text.bodyAppearance}>
-          <TextAppearanceRange
-            label={text.fontSize}
-            name="card-body-font-scale"
-            value={card.appearance.text.body.fontScale}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
-            onChange={(value) => updateTextAppearance("body", { fontScale: value })}
-          />
-          <TextAppearanceRange
-            label={text.horizontalScale}
-            name="card-body-scale-x"
-            value={card.appearance.text.body.scaleX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
-            onChange={(value) => updateTextAppearance("body", { scaleX: value })}
-          />
-          <TextAppearanceRange
-            label={text.verticalScale}
-            name="card-body-scale-y"
-            value={card.appearance.text.body.scaleY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
-            onChange={(value) => updateTextAppearance("body", { scaleY: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetX}
-            name="card-body-offset-x"
-            value={card.appearance.text.body.offsetX}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
-            onChange={(value) => updateTextAppearance("body", { offsetX: value })}
-          />
-          <TextAppearanceRange
-            label={text.offsetY}
-            name="card-body-offset-y"
-            value={card.appearance.text.body.offsetY}
-            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
-            onChange={(value) => updateTextAppearance("body", { offsetY: value })}
-          />
-        </div>
-      </FieldPanelSection>
-
+    <aside ref={panel} className="panel field-panel" aria-label={text.aria}>
       <FieldPanelSection
         id="identity"
         title={text.identitySection}
@@ -974,6 +655,357 @@ export function FieldPanel({
           ) : null}
         </div>
       </FieldPanelSection>
+
+      <FieldPanelSection
+        id="title"
+        title={text.title}
+        collapsed={Boolean(collapsedSections.title)}
+        toggleLabel={text.toggleSection(text.title)}
+        onToggle={toggleSection}
+      >
+        <div className="field-block">
+          <input
+            aria-label={text.title}
+            aria-describedby={textFitReport?.title ? "title-text-fit-status" : undefined}
+            name="card-title"
+            value={card.title}
+            maxLength={TITLE_MAX_LENGTH}
+            onChange={(event) => update({ title: event.target.value }, getFieldPanelMergeKey("text", "title"))}
+          />
+          {textFitReport?.title ? (
+            <TextFitStatus id="title-text-fit-status" label={text.title} report={textFitReport.title} text={text} />
+          ) : null}
+        </div>
+        <details className="fine-tune"><summary>{text.titleAppearance}</summary>
+        <div className="text-appearance-grid" aria-label={text.titleAppearance}>
+          <TextAppearanceRange
+            label={text.fontSize}
+            name="card-title-font-scale"
+            value={card.appearance.text.title.fontScale}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
+            onChange={(value) => updateTextAppearance("title", { fontScale: value })}
+          />
+          <TextAppearanceRange
+            label={text.horizontalScale}
+            name="card-title-scale-x"
+            value={card.appearance.text.title.scaleX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
+            onChange={(value) => updateTextAppearance("title", { scaleX: value })}
+          />
+          <TextAppearanceRange
+            label={text.verticalScale}
+            name="card-title-scale-y"
+            value={card.appearance.text.title.scaleY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
+            onChange={(value) => updateTextAppearance("title", { scaleY: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetX}
+            name="card-title-offset-x"
+            value={card.appearance.text.title.offsetX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
+            onChange={(value) => updateTextAppearance("title", { offsetX: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetY}
+            name="card-title-offset-y"
+            value={card.appearance.text.title.offsetY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
+            onChange={(value) => updateTextAppearance("title", { offsetY: value })}
+          />
+          <label className="text-toggle">
+            <span>{text.titleBold}</span>
+            <input
+              name="card-title-bold"
+              type="checkbox"
+              checked={card.appearance.text.title.bold}
+              onChange={(event) => updateTextAppearance("title", { bold: event.target.checked })}
+            />
+          </label>
+        </div>
+        </details>
+      </FieldPanelSection>
+
+      {card.kind !== "hq" ? (
+        <FieldPanelSection
+          id="keywords"
+          title={text.keywords}
+          collapsed={Boolean(collapsedSections.keywords)}
+          toggleLabel={text.toggleSection(text.keywords)}
+          onToggle={toggleSection}
+        >
+        <div className="field-block keyword-field">
+          <div className="keyword-chip-list">
+            {selectedKeywordIds.map((keywordId, index) => {
+              const keyword = KEYWORD_PRESETS.find((keywordOption) => keywordOption.id === keywordId);
+              const label = keyword ? translateKeywordLabel(language, keyword.id, keyword.label) : keywordId;
+              const isDragging = keywordDrag?.keywordId === keywordId;
+              const chipTransform = getKeywordChipTransform(keywordId, index);
+              return (
+                <button
+                  key={keywordId}
+                  type="button"
+                  className={`keyword-chip${isDragging ? " is-dragging" : ""}${chipTransform && !isDragging ? " is-shifting" : ""}`}
+                  data-keyword-chip="true"
+                  data-keyword-id={keywordId}
+                  aria-label={text.removeKeyword(label)}
+                  style={chipTransform ? { transform: chipTransform } : undefined}
+                  onClick={() => handleKeywordClick(keywordId)}
+                  onPointerDown={(event) => handleKeywordPointerDown(event, keywordId, index)}
+                  onPointerMove={(event) => handleKeywordPointerMove(event, keywordId)}
+                  onPointerUp={(event) => handleKeywordPointerUp(event, keywordId)}
+                  onPointerCancel={(event) => handleKeywordPointerCancel(event, keywordId)}
+                >
+                  <span>{label}</span>
+                  <strong aria-hidden="true">×</strong>
+                </button>
+              );
+            })}
+          </div>
+          <select
+            aria-label={text.keywords}
+            name="card-keyword-add"
+            value=""
+            disabled={selectedKeywordIds.length >= MAX_CARD_KEYWORDS || availableKeywords.length === 0}
+            onChange={(event) => addKeyword(event.target.value)}
+          >
+            <option value="">{text.addKeyword}</option>
+            {availableKeywords.map((keyword) => (
+              <option key={keyword.id} value={keyword.id}>
+                {translateKeywordLabel(language, keyword.id, keyword.label)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <details className="fine-tune"><summary>{text.keywordAppearance}</summary>
+        <div className="text-appearance-grid" aria-label={text.keywordAppearance}>
+          <TextAppearanceRange
+            label={text.fontSize}
+            name="card-keyword-font-scale"
+            value={card.appearance.text.keywords.fontScale}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
+            onChange={(value) => updateTextAppearance("keywords", { fontScale: value })}
+          />
+          <TextAppearanceRange
+            label={text.horizontalScale}
+            name="card-keyword-scale-x"
+            value={card.appearance.text.keywords.scaleX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
+            onChange={(value) => updateTextAppearance("keywords", { scaleX: value })}
+          />
+          <TextAppearanceRange
+            label={text.verticalScale}
+            name="card-keyword-scale-y"
+            value={card.appearance.text.keywords.scaleY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
+            onChange={(value) => updateTextAppearance("keywords", { scaleY: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetX}
+            name="card-keyword-offset-x"
+            value={card.appearance.text.keywords.offsetX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
+            onChange={(value) => updateTextAppearance("keywords", { offsetX: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetY}
+            name="card-keyword-offset-y"
+            value={card.appearance.text.keywords.offsetY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
+            onChange={(value) => updateTextAppearance("keywords", { offsetY: value })}
+          />
+        </div>
+        </details>
+        </FieldPanelSection>
+      ) : null}
+
+      <FieldPanelSection
+        id="body"
+        title={text.body}
+        collapsed={Boolean(collapsedSections.body)}
+        toggleLabel={text.toggleSection(text.body)}
+        onToggle={toggleSection}
+      >
+        <div className="field-block body-field">
+          <div className="body-effect-buttons" aria-label={text.addBodyEmphasis}>
+            <button
+              type="button"
+              className="body-effect-button"
+              onClick={addBodyBoldMarkers}
+              aria-label={text.addBodyBold}
+              aria-describedby="body-bold-feedback"
+            >
+              {text.addBodyBold}
+            </button>
+            {BODY_EFFECT_PRESETS.map((preset) => (
+              <button key={preset.id} type="button" className="body-effect-button" onClick={() => insertBodyEffect(preset.id)}>
+                {getBodyEffectPresetLabel(language, preset.id)}
+              </button>
+            ))}
+          </div>
+          <textarea
+            aria-label={text.body}
+            aria-describedby={textFitReport?.body ? "body-bold-feedback body-text-fit-status" : "body-bold-feedback"}
+            ref={bodyTextareaRef}
+            name="card-body"
+            value={card.body}
+            rows={5}
+            maxLength={BODY_MAX_LENGTH}
+            onChange={(event) => {
+              setBodyBoldFeedback(null);
+              update({ body: event.target.value }, getFieldPanelMergeKey("text", "body"));
+            }}
+          />
+          <p id="body-bold-feedback" className="status-line" role="status" aria-live="polite">
+            {bodyBoldFeedbackText}
+          </p>
+          {textFitReport?.body ? (
+            <TextFitStatus id="body-text-fit-status" label={text.body} report={textFitReport.body} text={text} />
+          ) : null}
+        </div>
+        <details className="fine-tune"><summary>{text.bodyAppearance}</summary>
+        <div className="text-appearance-grid" aria-label={text.bodyAppearance}>
+          <TextAppearanceRange
+            label={text.fontSize}
+            name="card-body-font-scale"
+            value={card.appearance.text.body.fontScale}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.fontScale}
+            onChange={(value) => updateTextAppearance("body", { fontScale: value })}
+          />
+          <TextAppearanceRange
+            label={text.horizontalScale}
+            name="card-body-scale-x"
+            value={card.appearance.text.body.scaleX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleX}
+            onChange={(value) => updateTextAppearance("body", { scaleX: value })}
+          />
+          <TextAppearanceRange
+            label={text.verticalScale}
+            name="card-body-scale-y"
+            value={card.appearance.text.body.scaleY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.scaleY}
+            onChange={(value) => updateTextAppearance("body", { scaleY: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetX}
+            name="card-body-offset-x"
+            value={card.appearance.text.body.offsetX}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetX}
+            onChange={(value) => updateTextAppearance("body", { offsetX: value })}
+          />
+          <TextAppearanceRange
+            label={text.offsetY}
+            name="card-body-offset-y"
+            value={card.appearance.text.body.offsetY}
+            bounds={CARD_TEXT_APPEARANCE_BOUNDS.offsetY}
+            onChange={(value) => updateTextAppearance("body", { offsetY: value })}
+          />
+        </div>
+        </details>
+      </FieldPanelSection>
+
+      <FieldPanelSection
+        id="artwork"
+        title={text.artwork}
+        collapsed={Boolean(collapsedSections.artwork)}
+        toggleLabel={text.toggleSection(text.artwork)}
+        onToggle={toggleSection}
+      >
+        <div
+          className={`artwork-drop-zone${isArtworkDragActive ? " is-drag-active" : ""}`}
+          onDragEnter={handleArtworkDragEnter}
+          onDragOver={handleArtworkDragOver}
+          onDragLeave={handleArtworkDragLeave}
+          onDrop={handleArtworkDrop}
+        >
+          <div className="field-block">
+            <input
+              aria-label={text.artwork}
+              name="artwork-upload"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleArtworkUpload}
+            />
+          </div>
+
+          <button type="button" onClick={() => update({ artwork: { ...card.artwork, crop: {x:0,y:0,scale:1} } })}>
+            {language === "zh" ? "重置裁切" : "Reset crop"}
+          </button>
+          <div className="crop-grid">
+            <label className="crop-control">
+              <span className="crop-control-header">
+                <span>{text.artX}</span>
+                <input
+                  className="crop-value-input"
+                  name="artwork-crop-x-value"
+                  type="number"
+                  min="-300"
+                  max="300"
+                  step="1"
+                  value={card.artwork.crop.x}
+                  onChange={(event) => updateCrop("x", event.target.value)}
+                />
+              </span>
+              <input
+                name="artwork-crop-x"
+                type="range"
+                min="-300"
+                max="300"
+                value={card.artwork.crop.x}
+                onChange={(event) => updateCrop("x", event.target.value)}
+              />
+            </label>
+            <label className="crop-control">
+              <span className="crop-control-header">
+                <span>{text.artY}</span>
+                <input
+                  className="crop-value-input"
+                  name="artwork-crop-y-value"
+                  type="number"
+                  min="-300"
+                  max="300"
+                  step="1"
+                  value={card.artwork.crop.y}
+                  onChange={(event) => updateCrop("y", event.target.value)}
+                />
+              </span>
+              <input
+                name="artwork-crop-y"
+                type="range"
+                min="-300"
+                max="300"
+                value={card.artwork.crop.y}
+                onChange={(event) => updateCrop("y", event.target.value)}
+              />
+            </label>
+            <label className="crop-control">
+              <span className="crop-control-header">
+                <span>{text.zoom}</span>
+                <input
+                  className="crop-value-input"
+                  name="artwork-crop-scale-value"
+                  type="number"
+                  min="0.6"
+                  max="3"
+                  step="0.05"
+                  value={card.artwork.crop.scale}
+                  onChange={(event) => updateCrop("scale", event.target.value)}
+                />
+              </span>
+              <input
+                name="artwork-crop-scale"
+                type="range"
+                min="0.6"
+                max="3"
+                step="0.05"
+                value={card.artwork.crop.scale}
+                onChange={(event) => updateCrop("scale", event.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+      </FieldPanelSection>
+
     </aside>
   );
 }

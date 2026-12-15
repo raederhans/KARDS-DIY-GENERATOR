@@ -80,7 +80,7 @@ async function waitForServer(server) {
 }
 
 async function runBrowserChecks(report) {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => window.localStorage.clear());
@@ -143,7 +143,7 @@ async function runBrowserChecks(report) {
     const textureIntensity = page.locator('input[name="card-texture-intensity"]');
     await assert((await textureIntensity.inputValue()) === "0.45", "Appearance preset updates serialized controls");
     await undo.click();
-    await assert((await textureIntensity.inputValue()) === "1.85", "Appearance preset is one Undo step");
+    await assert((await textureIntensity.inputValue()) === "1.1", "Appearance preset is one Undo step");
     await redo.click();
 
     const canvas = page.locator("canvas.card-canvas");
@@ -174,7 +174,69 @@ async function runBrowserChecks(report) {
     await page.getByText("Channel threshold: 12").waitFor();
     await assert(await page.getByText("Review level").isVisible(), "Diff exposes a textual review level");
     await assert(await page.locator(".diff-locator[role=img]").isVisible(), "Diff exposes a locatable changed area");
+    await assert(await page.locator(".is-single").isVisible(), "Single-card default");
+    for (const width of [1440, 1120, 1024, 1280]) {
+      await page.setViewportSize({width,height:768});
+      const fits = await page.evaluate(() => {
+        const bar = document.querySelector(".top-bar");
+        const stage = document.querySelector(".stage-scroll");
+        const card = document.querySelector(".card-canvas").getBoundingClientRect();
+        return bar.scrollWidth<=bar.clientWidth && stage.scrollWidth<=stage.clientWidth+1 &&
+          card.width>250 && card.bottom<window.innerHeight;
+      });
+      await assert(fits, "Editor fits " + width);
+    }
+    await page.screenshot({path:path.join(outputRoot,"workspace.png")});
+    const box = await canvas.boundingBox();
+    await canvas.click({position:{x:box.width*0.258,y:box.height*0.73}});
+    await page.waitForFunction(() => document.activeElement?.name === "card-attack");
+    await assert(true, "Scaled stat click focuses attack instead of cropping");
+    await page.locator("#workbench-tab-appearance").click();
+    const grade = page.locator('[name="art-grade"]');
+    await grade.selectOption("2");
+    await assert(await grade.inputValue()==="2","Tone-only edit survives normalization");
+    await undo.click();
+    await assert(await grade.inputValue()==="0","Undo restores original colors");
+    await redo.click();
+    const file = page.waitForEvent("download");
+    await page.locator(".quick-tools").getByText("Save project").click();
+    const project = JSON.parse(await fs.readFile(await (await file).path(),"utf8"));
+    await assert(project.artTone?.saturation===-100,"Project embeds the grade");
+    await page.locator(".quick-tools").getByText("New").click();
+    await page.locator(".new-card button").filter({hasText:"HQ"}).click();
+    await assert(await page.locator('[name="card-hq-defense"]').isVisible(),"New HQ changes available fields");
+    await undo.click();
+    await assert(await title.inputValue()==="Runtime history title","New card is reversible");
+    await grade.selectOption("0");
+    const picker = page.waitForEvent("filechooser");
+    await page.locator(".quick-tools").getByText("Open").click();
+    await (await picker).setFiles({ name:"test.card.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(project)) });
+    await page.waitForFunction(() => document.querySelector('[name="art-grade"]').value==="2");
+    await assert(true,"Opening a project restores the grade");
+    await page.locator(".quick-tools").getByText("Export").click();
+    await page.locator('[name="card-export-scale"]').selectOption("3");
+    const png = page.waitForEvent("download",{timeout:12000});
+    await page.locator(".export-workbench .primary-action").click();
+    const bytes = await fs.readFile(await (await png).path());
+    await assert(bytes.readUInt32BE(16)===1500 && bytes.readUInt32BE(20)===2106,"3x PNG dimensions");
+    await page.locator(".stage-tools").getByText("Compare").click();
+    await assert(await page.locator(".reference-card-image").isVisible(),"Comparison toggle shows the reference");
 
+
+    await page.locator(".language-toggle").click();
+    await page.locator("#workbench-tab-reference").click();
+    await page.locator('input[name="reference-search"]').fill("灯火管制");
+    await page.locator(".reference-sample-row").filter({hasText:"灯火管制"}).click();
+    await page.waitForFunction(() => {
+      const img=document.querySelector(".reference-card-image");
+      return img?.src.endsWith("/blackout.png") && img.naturalWidth>0;
+    },null,{timeout:5000});
+    await assert(await page.getByText(/中文图不可用/).isVisible(), "Blank reference gets a labeled fallback");
+    await page.locator(".stage-tools button").last().click();
+    await page.locator("#workbench-tab-appearance").click();
+    await page.locator(".quick-tools button").first().click();
+    await page.locator(".new-card button").filter({hasText:"坦克"}).click();
+    await page.screenshot({path:path.join(outputRoot,"workspace-zh.png")});
     await assert(report.errors.length === 0, `Browser emitted errors: ${report.errors.join(" | ")}`);
   } finally {
     await browser.close();

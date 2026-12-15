@@ -204,6 +204,7 @@ describe("ProjectPanel four-tab workbench", () => {
   });
 
   it("renders local-library empty and read-only states with disabled writes", () => {
+    vi.stubGlobal("navigator", {});
     const markup = renderToStaticMarkup(
       createElement(LocalLibraryWorkbench, {
         card: DEFAULT_CARD,

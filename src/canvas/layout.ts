@@ -57,7 +57,7 @@ const UNIT_LAYOUT: CardFaceLayout = {
   nameBar: { x: 98, y: 13, width: 390, height: 86 },
   splitter: { x: 98, y: 91, width: 390, height: 8 },
   costBoard: { x: 12, y: 13, width: 78, height: 78 },
-  title: { x: 265, y: 56, maxWidth: 320, size: 45 },
+  title: { x: 257, y: 57, maxWidth: 308, size: 45 },
   nationCenter: { x: 450, y: 52 },
   nationSize: 54,
   rarity: { x: 222, y: 675, width: 56, height: 20 },
@@ -122,4 +122,27 @@ export function getArtworkRect(kind: CardKind): Rect {
 export function isPointInsideArtwork(kind: CardKind, x: number, y: number): boolean {
   const rect = getArtworkRect(kind);
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+}
+
+export function isSpecialAttackKind(kind: CardKind): boolean {
+  return kind === "fighter" || kind === "bomber" || kind === "artillery";
+}
+
+// Face coordinates are independent of the preview zoom and export resolution.
+export function faceField(kind: CardKind, x: number, y: number, hasKeywords: boolean) {
+  const l = getCardFaceLayout(kind);
+  const inside = (r?: Rect) => r && x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
+  if (x < 0 || x >= CARD_WIDTH || y < 0 || y >= CARD_HEIGHT) return null;
+  if (inside(l.costBoard)) return isUnitKind(kind) && x > 60 && y > 51 ? "card-operation-cost" : "card-deployment-cost";
+  if (Math.hypot(x - l.nationCenter.x, y - l.nationCenter.y) < 36) return "card-nation";
+  if (inside(l.hqDefenseBoard)) return "card-hq-defense";
+  if (inside(l.typeIcon)) return "card-kind";
+  if (inside(isSpecialAttackKind(kind) ? l.specialAttackBoard : l.attackBoard)) return "card-attack";
+  if (inside(l.defenseBoard)) return "card-defense";
+  if (inside(l.nameBar) || (l.text.titleY && Math.abs(y - l.text.titleY) < 26)) return "card-title";
+  if (inside(l.rarity)) return "card-rarity";
+  if (inside(l.artwork)) return "artwork-upload";
+  if (hasKeywords && kind !== "hq" && Math.abs(y - l.text.keywordY) < 17) return "card-keyword-add";
+  if (y >= l.text.keywordY - 18 && y < 675) return "card-body";
+  return null;
 }

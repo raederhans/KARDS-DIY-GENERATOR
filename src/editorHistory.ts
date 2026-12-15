@@ -1,3 +1,4 @@
+import { toneKeys } from "./artTone";
 import type { CardEditorState } from "./cardEditorState";
 import { MAX_DATA_URL_LENGTH } from "./limits";
 import type { CardAppearance, CardSpec, CardTextAppearance } from "./types";
@@ -276,6 +277,7 @@ function areCardsEqual(left: CardSpec, right: CardSpec): boolean {
     && left.stats.attack === right.stats.attack
     && left.stats.defense === right.stats.defense
     && left.stats.hqDefense === right.stats.hqDefense
+    && toneKeys.every(key => left.artTone?.[key] === right.artTone?.[key])
     && left.artwork.source === right.artwork.source
     && left.artwork.dataUrl === right.artwork.dataUrl
     && left.artwork.crop.x === right.artwork.crop.x

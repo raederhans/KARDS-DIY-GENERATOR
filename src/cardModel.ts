@@ -1,3 +1,4 @@
+import { normalizeTone } from "./artTone";
 import type { CardAppearance, CardKind, CardSpec } from "./types";
 import { CARD_KINDS, NATIONS, RARITIES, SETS } from "./presets";
 import { BODY_MAX_LENGTH, CARD_FACE_VALUE_MAX, isAllowedImageDataUrl, KEYWORD_MAX_LENGTH, TITLE_MAX_LENGTH } from "./limits";
@@ -11,9 +12,9 @@ const VALID_SETS = new Set(SETS.map((set) => set.id));
 export const DEFAULT_CARD_APPEARANCE: CardAppearance = {
   texture: {
     seed: 0x4b415244,
-    intensity: 1.85,
-    randomness: 1.55,
-    mottle: 1.35,
+    intensity: 1.1,
+    randomness: 1.05,
+    mottle: 0.9,
   },
   text: {
     title: {
@@ -111,9 +112,11 @@ export function normalizeCardSpec(input: unknown): CardSpec {
     : DEFAULT_CARD.kind;
 
   const keywords = normalizeImportedKeywords(raw.keywords, raw.keywordLine);
+  const artTone = normalizeTone(raw.artTone);
 
   return {
     version: 1,
+    ...(artTone ? { artTone } : {}),
     keywordLanguage: raw.keywordLanguage === "zh" || raw.keywordLanguage === "en"
       ? raw.keywordLanguage
       : undefined,

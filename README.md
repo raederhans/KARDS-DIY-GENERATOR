@@ -19,9 +19,8 @@ options, and local-file behavior.
 
 ## Make Your First Card
 
-1. Edit the card fields on the left.
-2. Open **Appearance** to apply a named preset, fine-tune the paper texture, or
-   load a local style pack.
+1. Choose **New** and a card type or **Open** a project. Click text, icons or stats on the preview to focus the corresponding field.
+2. Double-click the illustration to replace it. Use **Appearance** to grade artwork separately from paper and text. Choose **Original** to remove the grade.
 3. Upload artwork, or open **Reference**, choose a card, then select **Use
    artwork only**. Drag and scroll to crop it, or use the number fields and
    sliders from the keyboard.
@@ -30,6 +29,8 @@ options, and local-file behavior.
 5. In **Reference**, compare the preview with an image when you need a review
    level and a location for changed pixels.
 6. Open **Export**, check the status, then export PNG, JPG, or PDF.
+
+Use **Compare** for side-by-side review and **100%** to inspect details. **Save project** includes artwork and its editable color adjustments.
 
 The preview uses a fixed `500 × 702` layout. Exports at `2×` and `3×` rerender
 the card at the target resolution instead of enlarging the preview.

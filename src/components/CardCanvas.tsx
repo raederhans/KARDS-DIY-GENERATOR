@@ -1,3 +1,4 @@
+import { faceField } from "../canvas/layout";
 import { useEffect, useRef, useState } from "react";
 import {
   CARD_HEIGHT,
@@ -7,17 +8,14 @@ import {
   type CardRenderReport,
 } from "../canvas/cardRenderer";
 import type { RenderCardOptions } from "../canvas/renderAssets";
-import {
-  translateKeywordLabel,
-  translatePresetLabel,
-  type Language,
-  type UiText,
-} from "../i18n";
+import { translateKeywordLabel, translatePresetLabel, type Language, type UiText } from "../i18n";
 import { getKind, getNation, getRarity, getSet } from "../presets";
 import { KEYWORD_PRESETS } from "../keywords";
 import type { CardSpec } from "../types";
 
 type CardCanvasProps = {
+  onEditField?: (name: string) => void;
+  onCompare?: () => void;
   card: CardSpec;
   language: Language;
   text: UiText["canvas"];
@@ -26,6 +24,7 @@ type CardCanvasProps = {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   renderOptions?: RenderCardOptions;
   referenceImageUrl?: string | null;
+  fallbackReference?: string;
   referenceLabel?: string | null;
   fontsReady?: boolean;
   onRenderReport?: (
@@ -45,6 +44,8 @@ type DragState = {
 };
 
 export function CardCanvas({
+  onEditField,
+  onCompare,
   card,
   language,
   text,
@@ -53,23 +54,29 @@ export function CardCanvas({
   canvasRef,
   renderOptions,
   referenceImageUrl,
+  fallbackReference,
   referenceLabel,
   fontsReady = true,
   onRenderReport,
 }: CardCanvasProps) {
+  const [failedReference, setFailedReference] = useState<string>();
+  const useFallback =
+    !!fallbackReference && failedReference === referenceImageUrl && fallbackReference !== referenceImageUrl;
+  const [zoom, setZoom] = useState(false);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
   const kindLabel = translatePresetLabel(language, "kind", card.kind, getKind(card.kind).label);
   const nationLabel = translatePresetLabel(language, "nation", card.nation, getNation(card.nation).label);
   const rarityLabel = translatePresetLabel(language, "rarity", card.rarity, getRarity(card.rarity).label);
   const setLabel = translatePresetLabel(language, "set", card.set, getSet(card.set).label);
-  const keywordLabels = (card.keywords ?? [])
-    .map((keywordId) => {
-      const keyword = KEYWORD_PRESETS.find((candidate) => candidate.id === keywordId);
-      return translateKeywordLabel(language, keywordId, keyword?.label ?? keywordId);
-    })
-    .join(", ") || text.summaryEmpty;
-  const displayValue = (value: number | undefined) => value === undefined ? text.summaryEmpty : String(value);
+  const keywordLabels =
+    (card.keywords ?? [])
+      .map((keywordId) => {
+        const keyword = KEYWORD_PRESETS.find((candidate) => candidate.id === keywordId);
+        return translateKeywordLabel(language, keywordId, keyword?.label ?? keywordId);
+      })
+      .join(", ") || text.summaryEmpty;
+  const displayValue = (value: number | undefined) => (value === undefined ? text.summaryEmpty : String(value));
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -78,7 +85,7 @@ export function CardCanvas({
     }
   }, [artworkImage, canvasRef, card, fontsReady, onRenderReport, renderOptions]);
 
-  function getCanvasPoint(event: React.PointerEvent<HTMLCanvasElement> | React.WheelEvent<HTMLCanvasElement>) {
+  function getCanvasPoint(event: React.MouseEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
     if (!canvas) {
       return { x: 0, y: 0 };
@@ -91,7 +98,9 @@ export function CardCanvas({
   }
 
   function isInsideArtwork(x: number, y: number): boolean {
-    return isPointInsideArtwork(card.kind, x, y);
+    return (
+      isPointInsideArtwork(card.kind, x, y) && faceField(card.kind, x, y, !!card.keywords?.length) === "artwork-upload"
+    );
   }
 
   function handlePointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
@@ -151,48 +160,92 @@ export function CardCanvas({
 
   return (
     <section className="canvas-stage" aria-label={text.aria} ref={previewRef}>
-      <div className={referenceImageUrl ? "canvas-comparison" : "canvas-comparison is-single"}>
-        <figure className="card-preview-frame">
-          <canvas
-            ref={canvasRef}
-            width={CARD_WIDTH}
-            height={CARD_HEIGHT}
-            className={artworkImage ? "card-canvas is-draggable" : "card-canvas"}
-            role="img"
-            aria-label={text.generatedAria}
-            aria-describedby="card-preview-summary canvas-hint"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onWheel={handleWheel}
-          />
-          <figcaption>{text.generated}</figcaption>
-        </figure>
-        {referenceImageUrl ? (
+      <div className="stage-tools">
+        <button type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+          {zoom ? (language === "zh" ? "适应窗口" : "Fit") : "100%"}
+        </button>
+        <button type="button" onClick={() => onEditField?.("artwork-upload")}>
+          {language === "zh" ? "更换卡图" : "Replace art"}
+        </button>
+        <button type="button" aria-pressed={!!referenceImageUrl} onClick={onCompare}>
+          {language === "zh" ? "对照" : "Compare"}
+        </button>
+      </div>
+      <div className={zoom ? "stage-scroll full-size" : "stage-scroll"}>
+        <div className={referenceImageUrl ? "canvas-comparison" : "canvas-comparison is-single"}>
           <figure className="card-preview-frame">
-            <img className="reference-card-image" src={referenceImageUrl} alt={text.officialReferenceAlt} />
-            <figcaption>
-              {referenceLabel ? text.officialReferenceWithLabel(referenceLabel) : text.officialReference}
-            </figcaption>
+            <canvas
+              ref={canvasRef}
+              width={CARD_WIDTH}
+              height={CARD_HEIGHT}
+              className={artworkImage ? "card-canvas is-draggable" : "card-canvas"}
+              role="img"
+              aria-label={text.generatedAria}
+              aria-describedby="card-preview-summary canvas-hint"
+              onClick={(event) => {
+                const { x, y } = getCanvasPoint(event);
+                const name = faceField(card.kind, x, y, !!card.keywords?.length);
+                if (name && (name !== "artwork-upload" || event.detail === 2)) onEditField?.(name);
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onWheel={handleWheel}
+            />
+            <figcaption>{text.generated}</figcaption>
           </figure>
-        ) : null}
+          {referenceImageUrl ? (
+            <figure className="card-preview-frame">
+              <img
+                key={referenceImageUrl}
+                className="reference-card-image"
+                src={useFallback ? fallbackReference : referenceImageUrl}
+                alt={text.officialReferenceAlt}
+                onError={() => setFailedReference(referenceImageUrl)}
+                onLoad={(event) => {
+                  if (useFallback || !fallbackReference || referenceImageUrl === fallbackReference) return;
+                  // Some bundled AVIF references decode successfully but produce only black pixels.
+                  const probe = document.createElement("canvas");
+                  probe.width = probe.height = 12;
+                  const ctx = probe.getContext("2d");
+                  if (!ctx) return;
+                  ctx.drawImage(event.currentTarget, 0, 0, 12, 12);
+                  if (ctx.getImageData(0, 0, 12, 12).data.every((v, i) => i % 4 === 3 || v < 5))
+                    setFailedReference(referenceImageUrl);
+                }}
+              />
+              <figcaption>
+                {referenceLabel ? text.officialReferenceWithLabel(referenceLabel) : text.officialReference}
+                {useFallback && (language === "zh" ? " · 中文图不可用，显示英文版" : " · English fallback")}
+              </figcaption>
+            </figure>
+          ) : null}
+        </div>
       </div>
       <div id="card-preview-summary" className="sr-only">
-        <p><strong>{text.summaryHeading}</strong></p>
+        <p>
+          <strong>{text.summaryHeading}</strong>
+        </p>
         <p>{text.summaryIdentity(kindLabel, nationLabel, rarityLabel, setLabel)}</p>
         <p>{card.title}</p>
         <p>{text.summaryCosts(displayValue(card.costs.deployment), displayValue(card.costs.operation))}</p>
-        <p>{text.summaryStats(
-          displayValue(card.stats.attack),
-          displayValue(card.stats.defense),
-          displayValue(card.stats.hqDefense),
-        )}</p>
+        <p>
+          {text.summaryStats(
+            displayValue(card.stats.attack),
+            displayValue(card.stats.defense),
+            displayValue(card.stats.hqDefense),
+          )}
+        </p>
         <p>{text.summaryKeywords(keywordLabels)}</p>
         <p>{card.body}</p>
         <p>{text.keyboardAlternative}</p>
       </div>
-      <p id="canvas-hint" className="canvas-hint">{text.hint}</p>
+      <p id="canvas-hint" className="canvas-hint">
+        {language === "zh"
+          ? "点击文字或数值编辑 · 双击换图 · 拖动和滚轮裁切"
+          : "Click to edit · Double-click to replace art · Drag or scroll to crop"}
+      </p>
     </section>
   );
 }

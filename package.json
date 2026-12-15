@@ -14,13 +14,14 @@
     "build": "npm run typecheck && npm run build:verified",
     "build:verified": "vite build && npm run verify:dist-private-boundary",
     "build:sites": "npm run typecheck && vite build && node tools/prepare_sites_dist.mjs && npm run verify:dist-private-boundary",
-    "test": "vitest run --exclude .runtime/**",
+    "test": "vitest run --exclude \".runtime/**\"",
     "smoke:editor-quality": "node tools/kards_editor_quality_smoke.mjs",
     "smoke:visual:kards": "node tools/kards_browser_visual_smoke.mjs",
     "verify:dist-private-boundary": "node tools/verify_dist_private_boundary.mjs",
     "verify:private-tools": "node tools/run_private_tool_contracts.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json --pretty false && tsc --noEmit -p tsconfig.node.json --pretty false",
-    "validate": "npm test -- --run && npm run verify:private-tools && npm run build"
+    "validate": "npm test -- --run && npm run verify:private-tools && npm run build",
+    "visual": "node tools/visual-baseline.mjs"
   },
   "dependencies": {
     "@fontsource/libre-franklin": "^5.2.8",

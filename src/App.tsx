@@ -1,3 +1,4 @@
+import { CARD_KINDS } from "./presets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { normalizeCardSpec } from "./cardModel";
 import {
@@ -18,7 +19,7 @@ import type { CardRenderReport } from "./canvas/cardRenderer";
 import type { RenderCardOptions } from "./canvas/renderAssets";
 import { FieldPanel } from "./components/FieldPanel";
 import { HelpPage } from "./components/HelpPage";
-import { ProjectPanel } from "./components/ProjectPanel";
+import { ProjectPanel, type ProjectActions } from "./components/ProjectPanel";
 import { loadAssetPackFromFiles, loadAssetPackFromUrl, type LoadedAssetPack } from "./assetPack";
 import { loadAllowedImageSource } from "./limits";
 import {
@@ -32,6 +33,7 @@ import {
 } from "./devPreviewState";
 import {
   UI_TEXT,
+  translatePresetLabel,
   getInitialLanguage,
   getNextLanguage,
   saveLanguage,
@@ -177,7 +179,15 @@ function App() {
   const [activeLibraryEntryId, setActiveLibraryEntryId] = useState<string | null>(null);
   const [templateLoadError, setTemplateLoadError] = useState<string | null>(null);
   const [autoArtworkError, setAutoArtworkError] = useState<string | null>(null);
-  const [showReferenceComparison, setShowReferenceComparison] = useState(true);
+  const [showReferenceComparison, setShowReferenceComparison] = useState(false);
+  const actions = useRef<ProjectActions>(null);
+  const newDialog = useRef<HTMLDialogElement>(null);
+  const [focusRequest, setFocusRequest] = useState<{name:string}>();
+  const zh = language === "zh";
+  function editField(name: string) {
+    setFocusRequest({ name });
+    if (name === "artwork-upload") document.querySelector<HTMLInputElement>('input[name="artwork-upload"]')?.click();
+  }
   const [textureImage, setTextureImage] = useState<HTMLImageElement | null>(null);
   const [textureImageStatus, setTextureImageStatus] = useState<TextureImageStatus>("loading");
   const [defaultArtworkImage, setDefaultArtworkImage] = useState<HTMLImageElement | null>(null);
@@ -761,6 +771,7 @@ function App() {
     const sample = devPreviewCatalog.getDevPreviewSampleById(sampleId);
     if (sample) {
       selectReferenceSample(sample);
+      setShowReferenceComparison(true);
     }
   }
 
@@ -969,7 +980,7 @@ function App() {
 
   useEffect(() => {
     function handleHistoryKeyDown(event: KeyboardEvent) {
-      if (isHelpOpen || event.defaultPrevented || isEditableHistoryTarget(event.target)) {
+      if (newDialog.current?.open || isHelpOpen || event.defaultPrevented || isEditableHistoryTarget(event.target)) {
         return;
       }
       const shortcut = getEditorHistoryShortcut(event);
@@ -1001,6 +1012,21 @@ function App() {
 
   return (
     <main className="app-shell">
+      <dialog className="new-card" ref={newDialog} aria-labelledby="choose-kind">
+        <h2 id="choose-kind">{zh ? "选择起始卡种" : "Choose a card type"}</h2>
+        <p>{zh ? "新卡会替换当前预览，可撤销。保留原作请先保存项目。" : "Replaces the current card. You can undo or save your project first."}</p>
+        <div>{CARD_KINDS.map(kind => (
+          <button type="button" key={kind.id} onClick={() => {
+            handleCardImport(getCardKindReferenceCard(kind.id, language));
+            newDialog.current?.close();
+            editField("card-title");
+          }}>
+            <strong>{kind.symbol}</strong>
+            {translatePresetLabel(language, "kind", kind.id, kind.label)}
+          </button>
+        ))}</div>
+        <button type="button" onClick={() => newDialog.current?.close()}>{zh ? "取消" : "Cancel"}</button>
+      </dialog>
       <header className="top-bar">
         <div>
           <img className="brand-mark" src={BRAND_MARK_URL} alt="" aria-hidden="true" />
@@ -1010,6 +1036,13 @@ function App() {
           </div>
         </div>
         <div className="top-actions">
+          {!isHelpOpen && <nav className="quick-tools">
+            <button type="button" onClick={() => newDialog.current?.showModal()}>{zh ? "新建" : "New"}</button>
+            <button type="button" onClick={() => actions.current?.open()}>{zh ? "打开" : "Open"}</button>
+            <button type="button" onClick={() => actions.current?.save()}>{zh ? "保存项目" : "Save project"}</button>
+            <button type="button" onClick={() => { actions.current?.show("reference"); setShowReferenceComparison(true); }}>{zh ? "参考卡" : "References"}</button>
+            <button className="primary-action" type="button" onClick={() => actions.current?.show("export")}>{zh ? "导出" : "Export"}</button>
+          </nav>}
           <EditorHistoryControls
             canUndo={editorHistory.past.length > 0}
             canRedo={editorHistory.future.length > 0}
@@ -1045,6 +1078,7 @@ function App() {
 
       <div className="workspace" hidden={isHelpOpen}>
         <FieldPanel
+          focusRequest={focusRequest}
           card={previewCard}
           artworkRevision={editorState.artworkRevision}
           language={language}
@@ -1057,6 +1091,8 @@ function App() {
           onCardKindChange={handleCardKindChange}
         />
         <CardCanvas
+          onEditField={editField}
+          onCompare={() => setShowReferenceComparison(show => !show)}
           card={previewCard}
           language={language}
           text={text.canvas}
@@ -1065,6 +1101,7 @@ function App() {
           renderOptions={renderOptions}
           fontsReady={fontsReady}
           onRenderReport={handleCardRenderReport}
+          fallbackReference={referenceSample?.referenceUrl}
           referenceImageUrl={showReferenceComparison ? referenceImageUrl : null}
           referenceLabel={
             showReferenceComparison && referenceSample ? localizedReferenceSampleTitle(referenceSample, language) : undefined
@@ -1080,6 +1117,8 @@ function App() {
           }
         />
         <ProjectPanel
+          actions={actions}
+          onToneChange={(artTone, key) => updateCard(current => ({ ...current, artTone }), key ? "tone:"+key : undefined)}
           card={previewCard}
           language={language}
           text={text.projectPanel}
