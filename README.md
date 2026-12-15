@@ -192,3 +192,9 @@ violations. GitHub Pages publishes the verified workflow artifact; do not push
 a separate `gh-pages` build.
 
 See the current [roadmap](docs/active/roadmap.md) for planned work.
+
+## Artwork library
+
+Open **Library** above the canvas to search paintings by title, subject or artist. A star saves a favorite in this browser. Choosing art embeds the WebP in the saved project. Use **Crop** to frame a subject without changing the original image. The bright area previews the fitted rectangle. Undo restores the previous framing.
+
+Under card identity, expand **Custom badges & banner** to import a nation or set icon and adjust the unit title color. Enter a custom term beside the preset keywords. Use **Save project** to keep images. See [sources and review](research/README.md) before adding art.

@@ -1,3 +1,4 @@
+import { ArtCredit } from "./ArtPicker";
 import { TonePanel } from "./TonePanel";
 import type { Tone } from "../artTone";
 import { useImperativeHandle, useEffect, useRef, useState, type ReactNode } from "react";
@@ -570,6 +571,7 @@ export function ProjectPanel({
 
         <WorkbenchTabPanel activeTab={activeTab} tab="export">
             <div className="project-section export-workbench">
+              <ArtCredit id={card.artwork.galleryId} zh={language==="zh"}/>
               <div className="section-heading">
                 <p>{text.exportWorkbench}</p>
                 <span>{exportDimensions.width} × {exportDimensions.height}</span>
@@ -751,6 +753,12 @@ export async function parseImportedCardProject(
   validateEmbeddedArtwork: (dataUrl: string) => Promise<boolean> = isAllowedEmbeddedImageDataUrl,
 ): Promise<CardSpec> {
   const parsed: unknown = JSON.parse(serialized);
+  if (parsed && typeof parsed==="object") {
+    for(const key of ["nationIcon","setIcon"]){
+      const icon=(parsed as Record<string,unknown>)[key];
+      if(icon!==undefined && (typeof icon!=="string" || icon.length>220000 || !icon.startsWith("data:image/png;base64,") || !(await validateEmbeddedArtwork(icon)))) throw new Error("Invalid badge");
+    }
+  }
   const rawArtwork = parsed && typeof parsed === "object" && !Array.isArray(parsed)
     ? (parsed as Record<string, unknown>).artwork
     : undefined;

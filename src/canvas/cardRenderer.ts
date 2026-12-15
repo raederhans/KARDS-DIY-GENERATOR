@@ -150,7 +150,7 @@ export function renderCard(
     ctx.putImageData(pixels, x*pixelScale, y*pixelScale);
   }
   if (layout.template === "unit") {
-    drawNameBar(ctx, layout, nation.accent, options, assetContext);
+    drawNameBar(ctx, layout, card.nation==="custom" ? card.bannerColor ?? nation.accent : nation.accent, options, assetContext);
   } else {
     drawExtraBorder(ctx, layout, options, assetContext);
   }
@@ -299,7 +299,7 @@ function drawNameBar(
   }
 
   ctx.save();
-  const hasNameBarAsset = drawAsset(ctx, options, "unit-name-bar", layout.nameBar, assetContext);
+  const hasNameBarAsset = !(assetContext.card.nation==="custom" && assetContext.card.bannerColor) && drawAsset(ctx, options, "unit-name-bar", layout.nameBar, assetContext);
   if (!hasNameBarAsset) {
     ctx.fillStyle = accent;
     ctx.fillRect(layout.nameBar.x, layout.nameBar.y, layout.nameBar.width, layout.nameBar.height);
@@ -413,6 +413,12 @@ function drawNationMark(
   const x = layout.nationCenter.x - size / 2;
   const y = layout.nationCenter.y - size / 2;
   if (assetContext.nationId === "custom") {
+    const img=options.nationIcon;
+    if(img){
+      const ratio=size/Math.max(img.naturalWidth,img.naturalHeight);
+      const w=ratio*img.naturalWidth,h=ratio*img.naturalHeight;
+      ctx.drawImage(img,x+(size-w)/2,y+(size-h)/2,w,h);
+    }
     ctx.restore();
     return;
   }
@@ -528,7 +534,7 @@ function drawSet(
   }
 
   ctx.save();
-  const setImage = options.assets?.resolveImage("set-mark", assetContext);
+  const setImage = assetContext.setId==="custom" ? options.setIcon : options.assets?.resolveImage("set-mark", assetContext);
   if (setImage) {
     const sourceSize = getCanvasImageSize(setImage, { x: 0, y: 0, width: 30, height: 28 });
     const scale = Math.min(1, 30 / sourceSize.width, 28 / sourceSize.height);
@@ -651,7 +657,8 @@ function drawText(
 
   let titleReport: TextFitReport;
   if (layout.title) {
-    ctx.fillStyle = shouldUseDarkTitle(card.nation) ? DARK : LIGHT;
+    const color = card.nation==="custom" && card.bannerColor;
+    ctx.fillStyle = (color ? parseInt(color.slice(1,3),16)*.299+parseInt(color.slice(3,5),16)*.587+parseInt(color.slice(5),16)*.114>155 : shouldUseDarkTitle(card.nation)) ? DARK : LIGHT;
     const baseScaleX = getTextScale(card.title, 0.9, 0.98);
     titleReport = fitText(
       ctx,
@@ -746,7 +753,7 @@ function drawKeywordLabels(
   const fontSize = getFittedKeywordFontSize(ctx, keywordLine, maxWidth, initialSize, minimumSize, fontFamily, scaleX);
   ctx.fillStyle = DARK;
   ctx.font = `800 ${fontSize}px ${fontFamily}`;
-  fillScaledText(ctx, keywordLine, centerX, y, scaleX, appearance.scaleY);
+  fillScaledText(ctx, keywordLine, centerX, y, Math.min(scaleX,maxWidth/Math.max(1,ctx.measureText(keywordLine).width)), appearance.scaleY);
 }
 
 function getFittedKeywordFontSize(

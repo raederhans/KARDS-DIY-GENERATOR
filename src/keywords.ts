@@ -46,6 +46,7 @@ KEYWORD_ALIASES.set("heavyarmor", "heavyArmor1");
 KEYWORD_ALIASES.set("intel", "intel1");
 
 export function getKeywordPreset(id: string): KeywordPreset | undefined {
+  if (id.startsWith("user/") && resolveKeywordId(id)) return {id,label:id.slice(5)};
   return KEYWORD_BY_ID.get(id);
 }
 
@@ -121,6 +122,10 @@ function resolveKeywordId(value: unknown): string | undefined {
     return undefined;
   }
 
+  if (value.startsWith("user/")) {
+    const word=value.slice(5).trim();
+    return word && word.length<=18 && !/[\u0000-\u001f]/.test(word) ? "user/"+word : undefined;
+  }
   return KEYWORD_ALIASES.get(normalizeKeywordToken(stripInternalKeywordPayload(value)));
 }
 

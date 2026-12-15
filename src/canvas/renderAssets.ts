@@ -66,6 +66,8 @@ export type CardRenderFontSet = {
 export type RenderCardOptions = {
   assets?: CardRenderAssets | null;
   fonts?: CardRenderFontSet;
+  nationIcon?: HTMLImageElement;
+  setIcon?: HTMLImageElement;
   fallbackArtworkImage?: HTMLImageElement | null;
   disablePrintWear?: boolean;
   textureSeed?: number;

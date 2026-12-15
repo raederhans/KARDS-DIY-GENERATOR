@@ -141,15 +141,11 @@ export function trimEditorHistoryArtwork(
   let retainedChars = 0;
 
   const retainCard = (card: CardSpec, required = false): boolean => {
-    const dataUrl = card.artwork.source === "upload" ? card.artwork.dataUrl : undefined;
-    if (!dataUrl || retainedUrls.has(dataUrl)) {
-      return true;
-    }
-    if (!required && retainedChars + dataUrl.length > budget) {
-      return false;
-    }
-    retainedUrls.add(dataUrl);
-    retainedChars += dataUrl.length;
+    const urls = new Set([card.artwork.dataUrl,card.nationIcon,card.setIcon].filter((url):url is string=>!!url&&!retainedUrls.has(url)));
+    const added = [...urls].reduce((sum,url)=>sum+url.length,0);
+    if (!required && added && retainedChars + added > budget) return false;
+    urls.forEach(url=>retainedUrls.add(url));
+    retainedChars += added;
     return true;
   };
 
@@ -264,6 +260,8 @@ function areArtworkOriginsEqual(
 function areCardsEqual(left: CardSpec, right: CardSpec): boolean {
   return left.version === right.version
     && left.keywordLanguage === right.keywordLanguage
+    && left.nationIcon === right.nationIcon && left.setIcon === right.setIcon
+    && left.bannerColor === right.bannerColor
     && left.kind === right.kind
     && left.nation === right.nation
     && left.rarity === right.rarity
@@ -279,6 +277,7 @@ function areCardsEqual(left: CardSpec, right: CardSpec): boolean {
     && left.stats.hqDefense === right.stats.hqDefense
     && toneKeys.every(key => left.artTone?.[key] === right.artTone?.[key])
     && left.artwork.source === right.artwork.source
+    && left.artwork.galleryId === right.artwork.galleryId
     && left.artwork.dataUrl === right.artwork.dataUrl
     && left.artwork.crop.x === right.artwork.crop.x
     && left.artwork.crop.y === right.artwork.crop.y

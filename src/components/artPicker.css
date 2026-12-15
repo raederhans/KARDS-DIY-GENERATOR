@@ -1,0 +1,132 @@
+.art-picker {
+  width: min(960px, 94vw);
+  max-height: 90vh;
+  padding: 20px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.art-picker::backdrop {
+  background: #090907ce;
+}
+.art-picker header,
+.badge-line,
+.art-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.art-picker header {
+  justify-content: space-between;
+}
+.art-picker h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.art-picker p,
+.art-grid small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.art-filters input {
+  flex: 1;
+  min-width: 140px;
+}
+.art-filters select {
+  width: auto;
+}
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 14px;
+}
+.art-grid article {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.art-grid .art-use {
+  padding: 0 0 7px;
+  text-align: left;
+  overflow: hidden;
+}
+.art-use strong {
+  display: block;
+  padding: 0 8px;
+  white-space: normal;
+}
+.art-use img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+.art-grid a {
+  color: var(--accent-strong);
+  font-size: 12px;
+  width: fit-content;
+}
+.art-grid .art-star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #15130fea;
+  padding: 3px 9px;
+  font-size: 18px;
+}
+.art-picker button[aria-pressed="true"] {
+  color: #ffdc83;
+  border-color: var(--accent);
+}
+.crop-box {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+  width: fit-content;
+  margin: 12px auto;
+}
+.crop-box img {
+  display: block;
+  max-width: 100%;
+  max-height: 58vh;
+  pointer-events: none;
+}
+.crop-box span {
+  position: absolute;
+  border: 2px solid #ffe5a0;
+  box-shadow: 0 0 0 200vmax #080805a8;
+  pointer-events: none;
+}
+.badge-line img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.badge-line input[type="color"] {
+  width: 64px;
+}
+.badge-line input[type="text"] {
+  flex: 1;
+}
+.canvas-stage .stage-tools {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.canvas-stage .stage-tools button {
+  padding-inline: 8px;
+}
+.art-credit {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.art-credit a {
+  color: var(--accent-strong);
+}

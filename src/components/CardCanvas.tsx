@@ -1,3 +1,4 @@
+import {ArtPicker} from "./ArtPicker";
 import { faceField } from "../canvas/layout";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import type { CardSpec } from "../types";
 
 type CardCanvasProps = {
   onEditField?: (name: string) => void;
+  onSelectArt?: (art:CardSpec["artwork"])=>void;
   onCompare?: () => void;
   card: CardSpec;
   language: Language;
@@ -45,7 +47,7 @@ type DragState = {
 
 export function CardCanvas({
   onEditField,
-  onCompare,
+  onCompare, onSelectArt,
   card,
   language,
   text,
@@ -62,6 +64,7 @@ export function CardCanvas({
   const [failedReference, setFailedReference] = useState<string>();
   const useFallback =
     !!fallbackReference && failedReference === referenceImageUrl && fallbackReference !== referenceImageUrl;
+  const [picker,openPicker]=useState<"gallery"|"crop"|null>(null);
   const [zoom, setZoom] = useState(false);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -73,7 +76,7 @@ export function CardCanvas({
     (card.keywords ?? [])
       .map((keywordId) => {
         const keyword = KEYWORD_PRESETS.find((candidate) => candidate.id === keywordId);
-        return translateKeywordLabel(language, keywordId, keyword?.label ?? keywordId);
+        return translateKeywordLabel(language, keywordId, keyword?.label ?? keywordId.replace(/^user\//,""));
       })
       .join(", ") || text.summaryEmpty;
   const displayValue = (value: number | undefined) => (value === undefined ? text.summaryEmpty : String(value));
@@ -160,6 +163,12 @@ export function CardCanvas({
 
   return (
     <section className="canvas-stage" aria-label={text.aria} ref={previewRef}>
+      {picker && (picker==="gallery"||artworkImage) && <ArtPicker card={card} zh={language==="zh"} image={picker==="crop"?artworkImage:null}
+        close={()=>openPicker(null)} apply={art=>{
+          if(picker==="crop") onCropChange(art.crop);
+          else onSelectArt?.(art);
+          openPicker(null);
+        }}/>}
       <div className="stage-tools">
         <button type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
           {zoom ? (language === "zh" ? "适应窗口" : "Fit") : "100%"}
@@ -167,6 +176,8 @@ export function CardCanvas({
         <button type="button" onClick={() => onEditField?.("artwork-upload")}>
           {language === "zh" ? "更换卡图" : "Replace art"}
         </button>
+        {onSelectArt && <button type="button" onClick={()=>openPicker("gallery")}>{language==="zh"?"素材库":"Library"}</button>}
+        <button type="button" disabled={!artworkImage} onClick={()=>openPicker("crop")}>{language==="zh"?"框选":"Crop"}</button>
         <button type="button" aria-pressed={!!referenceImageUrl} onClick={onCompare}>
           {language === "zh" ? "对照" : "Compare"}
         </button>

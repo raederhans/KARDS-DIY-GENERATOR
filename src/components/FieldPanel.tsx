@@ -1,3 +1,4 @@
+import {CustomMarks} from "./CustomMarks";
 import { useEffect, useRef, useState } from "react";
 import { CARD_TEXT_APPEARANCE_BOUNDS } from "../cardModel";
 import type { CardRenderReport, TextFitReport } from "../canvas/cardRenderer";
@@ -133,6 +134,7 @@ export function FieldPanel({
   onArtworkChange,
   onCardKindChange,
 }: FieldPanelProps) {
+  const [word,setWord]=useState("");
   const [keywordDrag, setKeywordDrag] = useState<KeywordDragState | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<CollapsedFieldPanelSections>({});
   const [isArtworkDragActive, setIsArtworkDragActive] = useState(false);
@@ -597,6 +599,7 @@ export function FieldPanel({
             </select>
           </label>
         </div>
+        <CustomMarks card={card} zh={language==="zh"} change={onCardChange}/>
       </FieldPanelSection>
 
       <FieldPanelSection
@@ -738,7 +741,7 @@ export function FieldPanel({
           <div className="keyword-chip-list">
             {selectedKeywordIds.map((keywordId, index) => {
               const keyword = KEYWORD_PRESETS.find((keywordOption) => keywordOption.id === keywordId);
-              const label = keyword ? translateKeywordLabel(language, keyword.id, keyword.label) : keywordId;
+              const label = keyword ? translateKeywordLabel(language, keyword.id, keyword.label) : keywordId.replace(/^user\//,"");
               const isDragging = keywordDrag?.keywordId === keywordId;
               const chipTransform = getKeywordChipTransform(keywordId, index);
               return (
@@ -776,6 +779,10 @@ export function FieldPanel({
               </option>
             ))}
           </select>
+          <form className="badge-line" onSubmit={e=>{e.preventDefault();if(canAddKeywordId(selectedKeywordIds,"user/"+word.trim())){addKeyword("user/"+word.trim());setWord("")}}}>
+            <input name="free-keyword" aria-label={language==="zh"?"自定义词条":"Custom keyword"} placeholder={language==="zh"?"自定义词条":"Custom keyword"} value={word} maxLength={18} onChange={e=>setWord(e.target.value)}/>
+            <button disabled={!canAddKeywordId(selectedKeywordIds,"user/"+word.trim())} type="submit">{language==="zh"?"添加":"Add"}</button>
+          </form>
         </div>
         <details className="fine-tune"><summary>{text.keywordAppearance}</summary>
         <div className="text-appearance-grid" aria-label={text.keywordAppearance}>
